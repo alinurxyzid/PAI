@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Materi - PAI SMP</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/guru-style.css">
+    
+    <style>
+        .editor-container {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-bar select,
+        .filter-bar input {
+            padding: 8px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        
+        .materi-preview {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            z-index: 1000;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            width: 800px;
+        }
+        
+        .materi-preview.active {
+            display: block;
+        }
+        
+        .preview-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+        
+        .preview-overlay.active {
+            display: block;
+        }
+
+        /* Sidebar Collapse Styles */
+        .sidebar { transition: width 0.3s ease; overflow: hidden; }
+        .main-content { transition: margin-left 0.3s ease; }
+        .sidebar.collapsed { width: 80px; }
+        .sidebar.collapsed .sidebar-logo .text,
+        .sidebar.collapsed .sidebar-nav a span:not(.nav-icon),
+        .sidebar.collapsed .user-details,
+        .sidebar.collapsed .sidebar-footer button { display: none; }
+        .sidebar.collapsed .sidebar-logo { justify-content: center; }
+        .sidebar.collapsed .sidebar-nav a { justify-content: center; gap: 0; }
+        .sidebar.collapsed .sidebar-nav .nav-icon { margin: 0; }
+        .sidebar.collapsed + .main-content { margin-left: 80px; }
+        .toggle-sidebar {
+            background: none; border: 1px solid var(--gray-200);
+            width: 32px; height: 32px; border-radius: 8px;
+            cursor: pointer; display: flex; align-items: center;
+            justify-content: center; color: var(--gray-500);
+            transition: all 0.2s;
+        }
+        .toggle-sidebar:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Waveform animasi */
+@keyframes waveformPulse {
+    0%, 100% { height: 4px; }
+    50% { height: 28px; }
+}
+
+.whatsapp-voice-note .waveform-bar {
+    animation: waveformPulse 0.8s ease-in-out infinite alternate;
+}
+
+.whatsapp-voice-note .waveform-bar:nth-child(1) { animation-delay: 0s; }
+.whatsapp-voice-note .waveform-bar:nth-child(2) { animation-delay: 0.05s; }
+.whatsapp-voice-note .waveform-bar:nth-child(3) { animation-delay: 0.1s; }
+.whatsapp-voice-note .waveform-bar:nth-child(4) { animation-delay: 0.15s; }
+.whatsapp-voice-note .waveform-bar:nth-child(5) { animation-delay: 0.2s; }
+.whatsapp-voice-note .waveform-bar:nth-child(6) { animation-delay: 0.25s; }
+.whatsapp-voice-note .waveform-bar:nth-child(7) { animation-delay: 0.3s; }
+.whatsapp-voice-note .waveform-bar:nth-child(8) { animation-delay: 0.35s; }
+.whatsapp-voice-note .waveform-bar:nth-child(9) { animation-delay: 0.4s; }
+.whatsapp-voice-note .waveform-bar:nth-child(10) { animation-delay: 0.45s; }
+.whatsapp-voice-note .waveform-bar:nth-child(11) { animation-delay: 0.5s; }
+.whatsapp-voice-note .waveform-bar:nth-child(12) { animation-delay: 0.55s; }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                <div class="icon">📚</div>
+                <div class="text">
+                    <h2>PAI SMP</h2>
+                    <p>Panel Guru</p>
+                </div>
+            </div>
+            <button class="toggle-sidebar" onclick="toggleSidebar()">☰</button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="materi.html" class="active">
+                <span class="nav-icon">📖</span>
+                <span>Materi</span>
+            </a>
+            <a href="ujian.html">
+                <span class="nav-icon">📝</span>
+                <span>Ujian</span>
+            </a>
+            <a href="penilaian.html">
+                <span class="nav-icon">✅</span>
+                <span>Penilaian</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">G</div>
+                <div class="user-details">
+                    <div class="name" id="userName">Guru PAI</div>
+                    <div class="role">Guru</div>
+                </div>
+            </div>
+            <button onclick="logout()" class="btn btn-outline btn-sm" style="width:100%;margin-top:12px;">
+                🚪 Logout
+            </button>
+        </div>
+    </aside>
+    
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="top-bar">
+            <div>
+                <h1>📖 Manajemen Materi</h1>
+                <div class="breadcrumb">Home / <span>Materi</span></div>
+            </div>
+            <button class="btn btn-primary btn-lg" onclick="openTambahMateri()">
+                ➕ Tambah Materi Baru
+            </button>
+        </div>
+        
+        <!-- Filter -->
+        <div class="filter-bar">
+            <select id="filterKelas">
+                <option value="">Semua Kelas</option>
+                <option value="7">Kelas 7</option>
+                <option value="8">Kelas 8</option>
+                <option value="9">Kelas 9</option>
+            </select>
+            <select id="filterSemester">
+                <option value="">Semua Semester</option>
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+            </select>
+            <select id="filterStatus">
+                <option value="">Semua Status</option>
+                <option value="draft">Draft</option>
+                <option value="publish">Published</option>
+            </select>
+            <input type="text" id="searchMateri" placeholder="🔍 Cari materi...">
+        </div>
+        
+        <!-- Table Materi -->
+        <div class="table-container">
+            <div class="table-header">
+                <h3>Daftar Materi</h3>
+                <span id="materiCount" style="color: var(--gray-500);">0 materi</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Judul</th>
+                        <th>Kelas</th>
+                        <th>Semester</th>
+                        <th>Status</th>
+                        <th>Terakhir Update</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="materiTableBody">
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="empty-icon">📭</div>
+                                <h3>Belum ada materi</h3>
+                                <p>Klik "Tambah Materi Baru" untuk memulai</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    
+    <!-- MODAL TAMBAH/EDIT MATERI -->
+    <div class="modal-overlay" id="modalMateri">
+        <div class="modal" style="max-width: 1000px;">
+            <div class="modal-header">
+                <h2 id="modalTitle">➕ Tambah Materi Baru</h2>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            
+            <div class="form-group">
+                <label>Judul Materi *</label>
+                <input type="text" id="inputJudul" class="input-field" placeholder="Contoh: Shalat Wajib Lima Waktu">
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label>Kelas *</label>
+                    <div style="display:flex; gap:8px;">
+                        <select id="inputKelas" class="input-field" style="flex:1;"></select>
+                        <button class="btn btn-outline" onclick="tambahKelasBaru()">➕</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Semester *</label>
+                    <select id="inputSemester" class="input-field">
+                        <option value="">Pilih Semester</option>
+                        <option value="1">Semester 1</option>
+                        <option value="2">Semester 2</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Status</label>
+                <select id="inputStatus" class="input-field">
+                    <option value="draft">Draft (Belum dipublikasi)</option>
+                    <option value="publish">Publish (Bisa diakses siswa)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Konten Materi *</label>
+                <div id="materiEditor" class="editor-container"></div>
+            </div>
+            
+            <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
+                <button class="btn btn-outline" onclick="closeModal()">Batal</button>
+                <button class="btn btn-success" onclick="simpanMateri()">💾 Simpan Materi</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/recordrtc@5.6.2/RecordRTC.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/init-supabase.js?v=3"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/editor.js"></script>
+    
+    <script>
+        // Init Supabase
+        supabase = Utils.getClient();
+        
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        }
+
+        function initSidebar() {
+            const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isCollapsed) {
+                document.getElementById('sidebar').classList.add('collapsed');
+            }
+        }
+
+        let editor;
+        let currentMateriId = null;
+        
+        // Check Auth
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = '../index.html';
+                return null;
+            }
+            return session.user;
+        }
+        
+        // Buka modal tambah materi
+        function openTambahMateri(materi = null) {
+            document.getElementById('modalMateri').classList.add('active');
+            
+            if (materi) {
+                // Edit mode
+                document.getElementById('modalTitle').textContent = '✏️ Edit Materi';
+                document.getElementById('inputJudul').value = materi.judul;
+                document.getElementById('inputKelas').value = materi.kelas;
+                document.getElementById('inputSemester').value = materi.semester;
+                document.getElementById('inputStatus').value = materi.status;
+                currentMateriId = materi.id;
+                
+                // Set konten editor
+                setTimeout(() => {
+                    editor.setContent(materi.konten_html || '');
+                }, 500);
+            } else {
+                // Tambah mode
+                document.getElementById('modalTitle').textContent = '➕ Tambah Materi Baru';
+                document.getElementById('inputJudul').value = '';
+                document.getElementById('inputKelas').value = '';
+                document.getElementById('inputSemester').value = '';
+                document.getElementById('inputStatus').value = 'draft';
+                currentMateriId = null;
+                
+                setTimeout(() => {
+                    editor.clear();
+                }, 500);
+            }
+        }
+        
+        // Tutup modal
+        function closeModal() {
+            document.getElementById('modalMateri').classList.remove('active');
+            currentMateriId = null;
+        }
+        
+        // Simpan materi
+        async function simpanMateri() {
+            const judul = document.getElementById('inputJudul').value.trim();
+            const kelas = document.getElementById('inputKelas').value;
+            const semester = document.getElementById('inputSemester').value;
+            const status = document.getElementById('inputStatus').value;
+            const kontenHTML = editor.getContent();
+            
+            if (!judul || !kelas || !semester || !kontenHTML) {
+                Utils.showAlert('Semua field harus diisi!', 'error');
+                return;
+            }
+            
+            const user = await checkAuth();
+            if (!user) return;
+            
+            const dataMateri = {
+                guru_id: user.id,
+                judul: judul,
+                kelas: kelas,
+                semester: parseInt(semester),
+                konten_html: kontenHTML,
+                status: status,
+                updated_at: new Date().toISOString()
+            };
+            
+            let result;
+            if (currentMateriId) {
+                // Update
+                result = await supabase
+                    .from('materi')
+                    .update(dataMateri)
+                    .eq('id', currentMateriId);
+            } else {
+                // Insert
+                result = await supabase
+                    .from('materi')
+                    .insert(dataMateri);
+            }
+            
+            if (result.error) {
+                Utils.showAlert('Gagal menyimpan: ' + result.error.message, 'error');
+            } else {
+                Utils.showAlert('Materi berhasil disimpan!', 'success');
+                closeModal();
+                loadMateri();
+            }
+        }
+        
+        // Load materi
+        async function loadMateri() {
+            const user = await checkAuth();
+            if (!user) return;
+            
+            const { data, error } = await supabase
+                .from('materi')
+                .select('*')
+                .eq('guru_id', user.id)
+                .order('updated_at', { ascending: false });
+            
+            if (error) {
+                console.error(error);
+                return;
+            }
+            
+            const tbody = document.getElementById('materiTableBody');
+            document.getElementById('materiCount').textContent = `${data.length} materi`;
+            
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <div class="empty-icon">📭</div>
+                                <h3>Belum ada materi</h3>
+                                <p>Klik "Tambah Materi Baru" untuk memulai</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = data.map(m => `
+                <tr>
+                    <td><strong>${m.judul}</strong></td>
+                    <td><span class="badge badge-info">Kelas ${m.kelas}</span></td>
+                    <td>Semester ${m.semester}</td>
+                    <td>
+                        <span class="badge ${m.status === 'publish' ? 'badge-success' : 'badge-warning'}">
+                            ${m.status === 'publish' ? '✅ Published' : '📝 Draft'}
+                        </span>
+                    </td>
+                    <td>${Utils.formatDate(m.updated_at)}</td>
+                    <td style="display:flex;gap:8px;">
+                        <button class="btn btn-sm btn-primary" onclick="editMateri('${m.id}')">✏️ Edit</button>
+                        <button class="btn btn-sm btn-outline" onclick="previewMateri('${m.id}')">👁️ Preview</button>
+                        <button class="btn btn-sm btn-danger" onclick="hapusMateri('${m.id}')">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Edit materi
+        async function editMateri(id) {
+            const user = await checkAuth();
+            if (!user) return;
+            
+            const { data } = await supabase
+                .from('materi')
+                .select('*')
+                .eq('id', id)
+                .single();
+            
+            if (data) {
+                openTambahMateri(data);
+            }
+        }
+        
+        async function loadDaftarKelas() {
+            const { data } = await supabase.from('daftar_kelas').select('*').order('nama_kelas');
+            const select = document.getElementById('inputKelas');
+            const filter = document.getElementById('filterKelas');
+            const options = '<option value="">Pilih Kelas</option>' + data.map(k => `<option value="${k.nama_kelas}">${k.nama_kelas}</option>`).join('');
+            if (select) select.innerHTML = options;
+            if (filter) filter.innerHTML = '<option value="">Semua Kelas</option>' + data.map(k => `<option value="${k.nama_kelas}">${k.nama_kelas}</option>`).join('');
+        }
+
+        async function tambahKelasBaru() {
+            const { value: namaKelas } = await Swal.fire({
+                title: 'Tambah Kelas Baru',
+                input: 'text',
+                inputLabel: 'Nama Kelas (Contoh: 8H)',
+                showCancelButton: true,
+                inputValidator: (value) => !value && 'Nama kelas tidak boleh kosong!'
+            });
+            
+            if (namaKelas) {
+                const { error } = await supabase.from('daftar_kelas').insert({ nama_kelas: namaKelas.toUpperCase() });
+                if (error) Utils.showAlert('Kelas sudah ada atau gagal ditambah', 'error');
+                else await loadDaftarKelas();
+            }
+        }
+
+        // Preview materi
+        function previewMateri(id) {
+            window.open(`../siswa/materi-preview.html?id=${id}`, '_blank');
+        }
+        
+        // Hapus materi
+        async function hapusMateri(id) {
+            const result = await Swal.fire({
+                title: 'Hapus Materi?',
+                text: "Materi yang dihapus tidak dapat dikembalikan!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#EF4444',
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            });
+
+            if (!result.isConfirmed) return;
+            
+            const { error } = await supabase
+                .from('materi')
+                .delete()
+                .eq('id', id);
+            
+            if (error) {
+                Utils.showAlert('Gagal menghapus!', 'error');
+            } else {
+                Utils.showAlert('Materi berhasil dihapus', 'success');
+                loadMateri();
+            }
+        }
+        
+        // Init
+        document.addEventListener('DOMContentLoaded', async () => {
+            initSidebar();
+            const user = await checkAuth();
+            if (!user) return;
+            
+            // Init editor
+            editor = new RichContentEditor('materiEditor', {
+                bucketName: CONFIG.STORAGE_BUCKETS.MATERI_AUDIO
+            });
+            
+            // Load data
+            await loadMateri();
+            await loadDaftarKelas();
+            
+            // Filter events
+            ['filterKelas', 'filterSemester', 'filterStatus', 'searchMateri'].forEach(id => {
+                document.getElementById(id).addEventListener('change', loadMateri);
+                document.getElementById(id).addEventListener('input', loadMateri);
+            });
+        });
+    </script>
+</body>
+</html>

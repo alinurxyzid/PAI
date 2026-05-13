@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian - PAI SMP</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --gray-50: #F8FAFC;
+            --gray-100: #F1F5F9;
+            --gray-200: #E2E8F0;
+            --gray-500: #64748B;
+            --gray-800: #1E293B;
+            --white: #FFFFFF;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: var(--white);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 20px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .back-btn {
+            padding: 8px 16px;
+            background: var(--gray-100);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        .ujian-card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+        
+        .ujian-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .btn-mulai {
+            padding: 10px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .btn-mulai:hover {
+            transform: scale(1.05);
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-success { background: #D1FAE5; color: #065F46; }
+        .badge-warning { background: #FEF3C7; color: #92400E; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <a href="../index.html" style="text-decoration:none; font-size: 20px;" title="Beranda">🏠</a>
+            <span style="opacity: 0.3;">|</span>
+            <button class="back-btn" onclick="window.location.href='dashboard.html'">← Dashboard</button>
+        </div>
+        <h2>📝 Ujian</h2>
+    </header>
+    
+    <main class="container">
+        <div id="ujianList">
+            <p style="text-align:center;color:var(--gray-500);padding:40px;">Memuat daftar ujian...</p>
+        </div>
+    </main>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/init-supabase.js?v=3"></script>
+    <script src="../js/utils.js"></script>
+    
+    <script>
+        supabase = Utils.getClient();
+        
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = '../index.html';
+                return null;
+            }
+            return session.user;
+        }
+        
+        async function loadUjian(user) {
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('kelas')
+                .eq('id', user.id)
+                .single();
+            
+            const kelasSiswa = profile?.kelas || '7';
+            const kelasFilter = String(kelasSiswa);
+            
+            const { data: ujian, error: errUjian } = await supabase
+                .from('ujian')
+                .select('*')
+                .eq('status', 'aktif')
+                .eq('kelas', kelasFilter);
+            
+            if (errUjian) console.error('Error fetch ujian:', errUjian);
+            console.log('Hasil Query Ujian:', ujian);
+
+            // Cek yang sudah dikerjakan
+            const { data: dikerjakan } = await supabase
+                .from('pengerjaan_ujian')
+                .select('ujian_id, nilai_total, status')
+                .eq('siswa_id', user.id);
+            
+            const container = document.getElementById('ujianList');
+            
+            if (!ujian || ujian.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--gray-500);padding:40px;">Tidak ada ujian aktif saat ini</p>';
+                return;
+            }
+            
+            container.innerHTML = ujian.map(u => `
+                <div class="ujian-card">
+                    <div>
+                        <strong style="font-size:18px;">${u.judul}</strong>
+                        <br>
+                        <small style="color:var(--gray-500);">
+                            ⏱️ Durasi: ${u.durasi_menit} menit
+                            ${u.waktu_selesai ? ' • Batas: ' + new Date(u.waktu_selesai).toLocaleDateString('id-ID') : ''}
+                        </small>
+                    </div>
+                    ${(() => {
+                        const pengerjaan = (dikerjakan || []).find(d => d.ujian_id === u.id);
+                        const sudahDinilai = pengerjaan && pengerjaan.nilai_total !== null && typeof pengerjaan.nilai_total !== 'undefined';
+                        
+                        if (sudahDinilai) return `<span class="badge badge-success">✅ Nilai: ${pengerjaan.nilai_total}</span>`;
+                        if (pengerjaan) return '<span class="badge badge-info">⏳ Menunggu Penilaian</span>';
+                        return `<button class="btn-mulai" onclick="mulaiUjian('${u.id}')">⏳ Mulai Ujian</button>`;
+                    })()}
+                </div>
+            `).join('');
+        }
+        
+        async function mulaiUjian(ujianId) {
+            const result = await Swal.fire({
+                title: 'Mulai Ujian?',
+                text: "Pastikan koneksi internet stabil. Waktu akan mulai dihitung saat Anda menekan tombol mulai.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Mulai',
+                cancelButtonText: 'Batal'
+            });
+
+            if (result.isConfirmed) {
+                window.location.href = `kerjakan-ujian.html?id=${ujianId}`;
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = await checkAuth();
+            if (user) await loadUjian(user);
+        });
+    </script>
+</body>
+</html>

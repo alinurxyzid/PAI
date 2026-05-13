@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materi PAI - SMP</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --secondary: #06B6D4;
+            --success: #10B981;
+            --gray-50: #F8FAFC;
+            --gray-100: #F1F5F9;
+            --gray-200: #E2E8F0;
+            --gray-500: #64748B;
+            --gray-800: #1E293B;
+            --white: #FFFFFF;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* Icon Styling */
+        [data-icon] {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        [data-icon] svg {
+            width: 1.25em;
+            height: 1.25em;
+            flex-shrink: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: var(--white);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .back-btn {
+            padding: 8px 16px;
+            background: var(--gray-100);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .back-btn [data-icon] svg {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        .filter-section {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--gray-200);
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.2s;
+        }
+        
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .materi-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .materi-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .materi-card:hover {
+            transform: translateX(4px);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .materi-card .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+        
+        .materi-detail {
+            display: none;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 32px;
+            margin-top: 24px;
+        }
+        
+        .materi-detail.active {
+            display: block;
+        }
+        
+        .materi-content {
+            line-height: 1.8;
+            font-size: 16px;
+        }
+        
+        .materi-content img {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+        
+        .materi-content audio,
+        .materi-content video {
+            max-width: 100%;
+            margin: 12px 0;
+        }
+        
+        .materi-content iframe {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 16px; }
+            .materi-detail { padding: 20px; }
+        }
+/* Waveform animasi */
+@keyframes waveformPulse {
+    0%, 100% { height: 4px; }
+    50% { height: 28px; }
+}
+
+.whatsapp-voice-note .waveform-bar {
+    animation: waveformPulse 0.8s ease-in-out infinite alternate;
+}
+
+.whatsapp-voice-note .waveform-bar:nth-child(1) { animation-delay: 0s; }
+.whatsapp-voice-note .waveform-bar:nth-child(2) { animation-delay: 0.05s; }
+.whatsapp-voice-note .waveform-bar:nth-child(3) { animation-delay: 0.1s; }
+.whatsapp-voice-note .waveform-bar:nth-child(4) { animation-delay: 0.15s; }
+.whatsapp-voice-note .waveform-bar:nth-child(5) { animation-delay: 0.2s; }
+.whatsapp-voice-note .waveform-bar:nth-child(6) { animation-delay: 0.25s; }
+.whatsapp-voice-note .waveform-bar:nth-child(7) { animation-delay: 0.3s; }
+.whatsapp-voice-note .waveform-bar:nth-child(8) { animation-delay: 0.35s; }
+.whatsapp-voice-note .waveform-bar:nth-child(9) { animation-delay: 0.4s; }
+.whatsapp-voice-note .waveform-bar:nth-child(10) { animation-delay: 0.45s; }
+.whatsapp-voice-note .waveform-bar:nth-child(11) { animation-delay: 0.5s; }
+.whatsapp-voice-note .waveform-bar:nth-child(12) { animation-delay: 0.55s; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <button class="back-btn" onclick="window.location.href='dashboard.html'">← Dashboard</button>
+            <h2>📖 Materi PAI</h2>
+        </div>
+    </header>
+    
+    <main class="container">
+        <!-- Filter -->
+        <div class="filter-section">
+            <button class="filter-btn active" onclick="filterMateri('semua', this)">Semua</button>
+            <button class="filter-btn" onclick="filterMateri('7', this)">Kelas 7</button>
+            <button class="filter-btn" onclick="filterMateri('8', this)">Kelas 8</button>
+            <button class="filter-btn" onclick="filterMateri('9', this)">Kelas 9</button>
+        </div>
+        
+        <!-- List Materi -->
+        <div class="materi-list" id="materiList">
+            <p style="text-align:center;color:var(--gray-500);padding:40px;">Memuat materi...</p>
+        </div>
+        
+        <!-- Detail Materi -->
+        <div class="materi-detail" id="materiDetail">
+            <button class="back-btn" onclick="closeDetail()" style="margin-bottom:20px;">← Kembali ke Daftar</button>
+            <h2 id="detailJudul" style="margin-bottom:8px;"></h2>
+            <p id="detailInfo" style="color:var(--gray-500);margin-bottom:20px;"></p>
+            <div class="materi-content" id="detailContent"></div>
+        </div>
+    </main>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/icons.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/init-supabase.js?v=3"></script>
+    
+    <script>
+        supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+        
+        let semuaMateri = [];
+        let filterAktif = 'semua';
+        
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = '../index.html';
+                return null;
+            }
+            return session.user;
+        }
+        
+        async function loadMateri() {
+            const { data, error } = await supabase
+                .from('materi')
+                .select('*')
+                .eq('status', 'publish')
+                .order('kelas', { ascending: true })
+                .order('judul', { ascending: true });
+            
+            if (error) {
+                console.error(error);
+                return;
+            }
+            
+            semuaMateri = data || [];
+            renderMateriList();
+        }
+        
+        function renderMateriList() {
+            const filtered = filterAktif === 'semua' 
+                ? semuaMateri 
+                : semuaMateri.filter(m => m.kelas === parseInt(filterAktif));
+            
+            const container = document.getElementById('materiList');
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--gray-500);padding:40px;">Tidak ada materi untuk filter ini</p>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(m => `
+                <div class="materi-card" onclick="bukaDetail('${m.id}')">
+                    <div>
+                        <strong>${m.judul}</strong>
+                        <br>
+                        <small style="color:var(--gray-500);">Semester ${m.semester}</small>
+                    </div>
+                    <span class="badge">Kelas ${m.kelas}</span>
+                </div>
+            `).join('');
+        }
+        
+        function filterMateri(kelas, btn) {
+            filterAktif = kelas;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderMateriList();
+        }
+        
+        function bukaDetail(id) {
+            const materi = semuaMateri.find(m => m.id === id);
+            if (!materi) return;
+            
+            document.getElementById('materiList').style.display = 'none';
+            document.querySelector('.filter-section').style.display = 'none';
+            
+            const detail = document.getElementById('materiDetail');
+            detail.classList.add('active');
+            
+            document.getElementById('detailJudul').textContent = materi.judul;
+            document.getElementById('detailInfo').textContent = `Kelas ${materi.kelas} • Semester ${materi.semester}`;
+            document.getElementById('detailContent').innerHTML = materi.konten_html || '<p>Tidak ada konten</p>';
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function closeDetail() {
+            document.getElementById('materiList').style.display = 'flex';
+            document.querySelector('.filter-section').style.display = 'flex';
+            document.getElementById('materiDetail').classList.remove('active');
+        }
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = await checkAuth();
+            if (user) await loadMateri();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Guru - PAI SMP</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/guru-style.css">
+    
+    <style>
+        /* Quick action cards */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .quick-action-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: var(--gray-800);
+        }
+        
+        .quick-action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+            background: var(--primary);
+            color: white;
+        }
+        
+        .quick-action-card .action-icon {
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+        
+        .quick-action-card .action-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .recent-activity {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        
+        .activity-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+
+        /* Sidebar Collapse Styles */
+        .sidebar { transition: width 0.3s ease; overflow: hidden; }
+        .main-content { transition: margin-left 0.3s ease; }
+        .sidebar.collapsed { width: 80px; }
+        .sidebar.collapsed .sidebar-logo .text,
+        .sidebar.collapsed .sidebar-nav a span:not(.nav-icon),
+        .sidebar.collapsed .user-details,
+        .sidebar.collapsed .sidebar-footer button { display: none; }
+        .sidebar.collapsed .sidebar-logo { justify-content: center; }
+        .sidebar.collapsed .sidebar-nav a { justify-content: center; gap: 0; }
+        .sidebar.collapsed .sidebar-nav .nav-icon { margin: 0; }
+        .sidebar.collapsed + .main-content { margin-left: 80px; }
+        .toggle-sidebar {
+            background: none; border: 1px solid var(--gray-200);
+            width: 32px; height: 32px; border-radius: 8px;
+            cursor: pointer; display: flex; align-items: center;
+            justify-content: center; color: var(--gray-500);
+            transition: all 0.2s;
+        }
+        .toggle-sidebar:hover { background: var(--primary); color: white; border-color: var(--primary); }
+    </style>
+</head>
+<body>
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                <div class="icon">📚</div>
+                <div class="text">
+                    <h2 style="font-size:16px;">PAI SMP</h2>
+                    <p>Panel Guru</p>
+                </div>
+            </div>
+            <button class="toggle-sidebar" onclick="toggleSidebar()">☰</button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="active">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="materi.html">
+                <span class="nav-icon">📖</span>
+                <span>Materi</span>
+            </a>
+            <a href="ujian.html">
+                <span class="nav-icon">📝</span>
+                <span>Ujian</span>
+            </a>
+            <a href="penilaian.html">
+                <span class="nav-icon">✅</span>
+                <span>Penilaian</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">G</div>
+                <div class="user-details">
+                    <div class="name" id="userName">Guru PAI</div>
+                    <div class="role">Guru</div>
+                </div>
+            </div>
+            <button onclick="logout()" class="btn btn-outline btn-sm" style="width:100%;margin-top:12px;">
+                🚪 Logout
+            </button>
+        </div>
+    </aside>
+    
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div>
+                <h1>Dashboard Guru</h1>
+                <div class="breadcrumb">Home / <span>Dashboard</span></div>
+            </div>
+            <div>
+                <span id="currentDate" style="color: var(--gray-500); font-weight: 500;"></span>
+            </div>
+        </div>
+        
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card purple">
+                <div class="stat-icon">📖</div>
+                <div class="stat-value" id="totalMateri">0</div>
+                <div class="stat-label">Total Materi</div>
+            </div>
+            <div class="stat-card cyan">
+                <div class="stat-icon">📝</div>
+                <div class="stat-value" id="totalUjian">0</div>
+                <div class="stat-label">Ujian Aktif</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-icon">👨‍🎓</div>
+                <div class="stat-value" id="totalSiswa">0</div>
+                <div class="stat-label">Siswa Terdaftar</div>
+            </div>
+            <div class="stat-card orange">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-value" id="pendingPenilaian">0</div>
+                <div class="stat-label">Menunggu Penilaian</div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <h3 style="margin-bottom: 16px;">⚡ Aksi Cepat</h3>
+        <div class="quick-actions">
+            <a href="materi.html?action=tambah" class="quick-action-card">
+                <div class="action-icon">➕</div>
+                <div class="action-title">Tambah Materi Baru</div>
+            </a>
+            <a href="ujian.html?action=tambah" class="quick-action-card">
+                <div class="action-icon">📋</div>
+                <div class="action-title">Buat Ujian Baru</div>
+            </a>
+            <a href="penilaian.html" class="quick-action-card">
+                <div class="action-icon">✍️</div>
+                <div class="action-title">Nilai Jawaban</div>
+            </a>
+            <a href="materi.html" class="quick-action-card">
+                <div class="action-icon">📚</div>
+                <div class="action-title">Kelola Materi</div>
+            </a>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div class="recent-activity">
+            <h3 style="margin-bottom: 16px;">📌 Aktivitas Terbaru</h3>
+            <div id="recentActivity">
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <h3>Belum ada aktivitas</h3>
+                    <p>Mulai dengan membuat materi atau ujian baru</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/icons.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/init-supabase.js?v=3"></script>
+    <script src="../js/utils.js"></script>
+    <script>
+        // Inisialisasi Supabase
+        supabase = Utils.getClient();
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        }
+
+        function initSidebar() {
+            const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isCollapsed) {
+                document.getElementById('sidebar').classList.add('collapsed');
+            }
+        }
+        
+        // Cek session
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = '../index.html';
+                return null;
+            }
+            
+            // Update user info
+            const user = session.user;
+            document.getElementById('userAvatar').textContent = user.email[0].toUpperCase();
+            document.getElementById('userName').textContent = user.email.split('@')[0];
+            
+            return user;
+        }
+        
+        // Load dashboard stats
+        async function loadDashboard(user) {
+            // Total Materi
+            const { count: materiCount } = await supabase
+                .from('materi')
+                .select('*', { count: 'exact' })
+                .eq('guru_id', user.id);
+            document.getElementById('totalMateri').textContent = materiCount || 0;
+            
+            // Total Ujian Aktif
+            const { count: ujianCount } = await supabase
+                .from('ujian')
+                .select('*', { count: 'exact' })
+                .eq('guru_id', user.id)
+                .eq('status', 'aktif');
+            document.getElementById('totalUjian').textContent = ujianCount || 0;
+            
+            // Total Siswa (profiles dengan role siswa)
+            const { count: siswaCount } = await supabase
+                .from('profiles')
+                .select('*', { count: 'exact' })
+                .eq('role', 'siswa');
+            document.getElementById('totalSiswa').textContent = siswaCount || 0;
+            
+            // Pending Penilaian
+            const { count: pendingCount } = await supabase
+                .from('jawaban_siswa')
+                .select('*', { count: 'exact' })
+                .eq('status_penilaian', 'manual_pending');
+            document.getElementById('pendingPenilaian').textContent = pendingCount || 0;
+        }
+        
+        // Logout
+        async function logout() {
+            const result = await Swal.fire({
+                title: 'Keluar?',
+                text: "Apakah Anda yakin ingin mengakhiri sesi ini?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Keluar',
+                cancelButtonText: 'Batal'
+            });
+
+            if (result.isConfirmed) {
+                await supabase.auth.signOut();
+                window.location.href = '../index.html';
+            }
+        }
+        
+        // Set current date
+        function setCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('id-ID', options);
+        }
+        
+        // Init
+        document.addEventListener('DOMContentLoaded', async () => {
+            initSidebar();
+            setCurrentDate();
+            const user = await checkAuth();
+            if (user) {
+                await loadDashboard(user);
+            }
+        });
+    </script>
+</body>
+</html>

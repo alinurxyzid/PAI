@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAI SMP - Login</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+    <div class="container">
+        <div class="login-box">
+            <h1>📚 PAI SMP</h1>
+            <p>Pendidikan Agama Islam</p>
+            
+            <div class="tabs">
+                <button class="tab active" id="tabSiswa" onclick="switchTab('siswa')">Siswa</button>
+                <button class="tab" id="tabGuru" onclick="switchTab('guru')">Guru</button>
+            </div>
+            
+            <form id="loginForm" onsubmit="return handleLogin(event)">
+                <input type="email" id="email" placeholder="Email" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit">Masuk</button>
+            </form>
+            
+            <p class="register-link">
+                Belum punya akun? <a href="#" onclick="showRegister(); return false;">Daftar</a>
+            </p>
+        </div>
+    </div>
+    
+    <!-- Supabase SDK (sekali saja) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/icons.js"></script>
+    
+    <!-- File JS dengan version -->
+    <script src="js/config.js?v=2"></script>
+    <script src="js/init-supabase.js?v=3"></script>
+    <script src="js/utils.js?v=2"></script>
+    <script src="js/auth.js?v=2"></script>
+    
+    <!-- Debug: cek apakah auth.js terload -->
+    <script>
+        console.log('=== index.html loaded ===');
+        console.log('auth.js loaded:', typeof handleLogin === 'function');
+        console.log('switchTab loaded:', typeof switchTab === 'function');
+    </script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview Materi - PAI SMP</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.8;
+        }
+        
+        .preview-header {
+            background: linear-gradient(135deg, #4F46E5, #06B6D4);
+            color: white;
+            padding: 24px 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        
+        .preview-header h1 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .preview-header .info {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .preview-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+        
+        .preview-content {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .preview-content h2 {
+            font-size: 28px;
+            margin-bottom: 16px;
+            color: #1e293b;
+        }
+        
+        .preview-content img {
+            max-width: 100%;
+            border-radius: 12px;
+            margin: 16px 0;
+        }
+        
+        .preview-content audio,
+        .preview-content video {
+            max-width: 100%;
+            margin: 16px 0;
+        }
+        
+        .preview-content iframe {
+            max-width: 100%;
+            border-radius: 12px;
+            margin: 16px 0;
+        }
+        
+        /* WhatsApp Voice Note */
+        .whatsapp-voice-note {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 10px;
+            background: #DCF8C6;
+            padding: 10px 16px;
+            border-radius: 20px;
+            max-width: 300px;
+            margin: 8px 0;
+        }
+        
+        .whatsapp-voice-note button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: #075E54;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #64748b;
+            font-size: 18px;
+        }
+        
+        .error {
+            text-align: center;
+            padding: 60px;
+            color: #ef4444;
+        }
+        
+        @media (max-width: 768px) {
+            .preview-content {
+                padding: 20px;
+            }
+            
+            .preview-container {
+                padding: 20px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="preview-header">
+        <h1 id="previewTitle">📖 Preview Materi</h1>
+        <div class="info" id="previewInfo"></div>
+    </div>
+    
+    <div class="preview-container">
+        <div class="preview-content" id="previewContent">
+            <div class="loading">⏳ Memuat materi...</div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js?v=5"></script>
+    <script src="../js/init-supabase.js?v=5"></script>
+    <script src="../js/utils.js?v=5"></script>
+    
+    <script>
+        // Ambil ID dari URL
+        var params = new URLSearchParams(window.location.search);
+        var materiId = params.get('id');
+        
+        async function loadPreview() {
+            if (!materiId) {
+                document.getElementById('previewContent').innerHTML = '<div class="error">❌ ID Materi tidak ditemukan</div>';
+                return;
+            }
+            
+            var client = Utils.getClient();
+            
+            var { data, error } = await client
+                .from('materi')
+                .select('*')
+                .eq('id', materiId)
+                .single();
+            
+            if (error || !data) {
+                document.getElementById('previewContent').innerHTML = '<div class="error">❌ Materi tidak ditemukan</div>';
+                return;
+            }
+            
+            document.getElementById('previewTitle').textContent = '📖 ' + data.judul;
+            document.getElementById('previewInfo').textContent = 
+                'Kelas ' + data.kelas + ' • Semester ' + data.semester + 
+                ' • ' + (data.status === 'publish' ? '✅ Published' : '📝 Draft');
+            
+            document.getElementById('previewContent').innerHTML = data.konten_html || '<p>Tidak ada konten</p>';
+        }
+        
+        loadPreview();
+    </script>
+</body>
+</html>

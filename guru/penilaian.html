@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penilaian - PAI SMP</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/guru-style.css">
+    
+    <style>
+        .penilaian-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 24px;
+            min-height: 600px;
+        }
+        
+        .siswa-list {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+        
+        .siswa-list-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-50);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .siswa-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--gray-100);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .siswa-item:hover {
+            background: var(--gray-50);
+        }
+        
+        .siswa-item.active {
+            background: #EEF2FF;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .siswa-item .siswa-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .siswa-item .siswa-info {
+            flex: 1;
+        }
+        
+        .siswa-item .siswa-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .siswa-item .siswa-status {
+            font-size: 12px;
+        }
+        
+        .jawaban-area {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+        
+        .jawaban-card {
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .jawaban-card.belum-dinilai {
+            border-left: 4px solid var(--warning);
+        }
+        
+        .jawaban-card.sudah-dinilai {
+            border-left: 4px solid var(--success);
+        }
+        
+        .jawaban-card .pertanyaan-box {
+            background: var(--gray-50);
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 16px;
+        }
+        
+        .jawaban-siswa-box {
+            background: #FFFBEB;
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 16px;
+            border: 1px solid #FDE68A;
+        }
+        
+        .jawaban-siswa-box audio,
+        .jawaban-siswa-box video {
+            width: 100%;
+            margin-top: 8px;
+        }
+        
+        .penilaian-input {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--gray-50);
+            border-radius: var(--radius-sm);
+        }
+        
+        .penilaian-input input {
+            width: 80px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        
+        .skor-otomatis {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 12px;
+            background: #D1FAE5;
+            color: #065F46;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            transition: width 0.3s;
+        }
+        
+        .empty-state-small {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray-500);
+        }
+        
+        @media (max-width: 968px) {
+            .penilaian-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .siswa-list {
+                max-height: 300px;
+            }
+        }
+
+        /* Sidebar Collapse Styles */
+        .sidebar { transition: width 0.3s ease; overflow: hidden; }
+        .main-content { transition: margin-left 0.3s ease; }
+        .sidebar.collapsed { width: 80px; }
+        .sidebar.collapsed .sidebar-logo .text,
+        .sidebar.collapsed .sidebar-nav a span:not(.nav-icon),
+        .sidebar.collapsed .user-details,
+        .sidebar.collapsed .sidebar-footer button { display: none; }
+        .sidebar.collapsed .sidebar-logo { justify-content: center; }
+        .sidebar.collapsed .sidebar-nav a { justify-content: center; gap: 0; }
+        .sidebar.collapsed .sidebar-nav .nav-icon { margin: 0; }
+        .sidebar.collapsed + .main-content { margin-left: 80px; }
+        .toggle-sidebar {
+            background: none; border: 1px solid var(--gray-200);
+            width: 32px; height: 32px; border-radius: 8px;
+            cursor: pointer; display: flex; align-items: center;
+            justify-content: center; color: var(--gray-500);
+            transition: all 0.2s;
+        }
+        .toggle-sidebar:hover { background: var(--primary); color: white; border-color: var(--primary); }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                <div class="icon">📚</div>
+                <div class="text">
+                    <h2>PAI SMP</h2>
+                    <p>Panel Guru</p>
+                </div>
+            </div>
+            <button class="toggle-sidebar" onclick="toggleSidebar()">☰</button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="materi.html">
+                <span class="nav-icon">📖</span>
+                <span>Materi</span>
+            </a>
+            <a href="ujian.html">
+                <span class="nav-icon">📝</span>
+                <span>Ujian</span>
+            </a>
+            <a href="penilaian.html" class="active">
+                <span class="nav-icon">✅</span>
+                <span>Penilaian</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">G</div>
+                <div class="user-details">
+                    <div class="name" id="userName">Guru PAI</div>
+                    <div class="role">Guru</div>
+                </div>
+            </div>
+            <button onclick="logout()" class="btn btn-outline btn-sm" style="width:100%;margin-top:12px;">
+                🚪 Logout
+            </button>
+        </div>
+    </aside>
+    
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div>
+                <h1>✅ Penilaian Ujian</h1>
+                <div class="breadcrumb">Home / <span>Penilaian</span></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <span id="progressText" style="color:var(--gray-500);font-weight:500;"></span>
+                <button class="btn btn-outline" onclick="refreshData()">🔄 Refresh</button>
+            </div>
+        </div>
+        
+        <!-- Filter -->
+        <div class="card" style="margin-bottom:24px;">
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+                <select id="filterUjian" class="input-field" style="flex:1;min-width:200px;" onchange="loadSiswaList()">
+                    <option value="">Pilih Ujian yang Ingin Dinilai</option>
+                </select>
+                <select id="filterStatus" class="input-field" style="width:200px;" onchange="loadSiswaList()">
+                    <option value="semua">Semua Status</option>
+                    <option value="manual_pending">⏳ Belum Dinilai</option>
+                    <option value="manual_selesai">✅ Sudah Dinilai</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Penilaian Container -->
+        <div class="penilaian-container">
+            <!-- Daftar Siswa -->
+            <div class="siswa-list">
+                <div class="siswa-list-header">
+                    <h4 style="margin:0;">👨‍🎓 Daftar Siswa</h4>
+                    <small style="color:var(--gray-500);" id="siswaCount">0 siswa</small>
+                </div>
+                <div id="siswaListContent">
+                    <div class="empty-state-small">
+                        <div style="font-size:48px;margin-bottom:12px;">📋</div>
+                        <p>Pilih ujian terlebih dahulu</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Area Penilaian -->
+            <div class="jawaban-area" id="jawabanArea">
+                <div class="empty-state">
+                    <div class="empty-icon">👈</div>
+                    <h3>Pilih Siswa</h3>
+                    <p>Klik nama siswa di sebelah kiri untuk melihat dan menilai jawabannya</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/init-supabase.js?v=3"></script>
+    <script src="../js/utils.js"></script>
+    
+    <script>
+        // Inisialisasi
+        supabase = Utils.getClient();
+        let currentPengerjaanId = null;
+        let currentSiswaName = "";
+        let currentUjianId = null;
+        
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        }
+
+        function initSidebar() {
+            const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isCollapsed) {
+                document.getElementById('sidebar').classList.add('collapsed');
+            }
+        }
+        
+        // Check Auth
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = '../index.html';
+                return null;
+            }
+            return session.user;
+        }
+        
+        // Load daftar ujian untuk filter
+        async function loadUjianFilter() {
+            const user = await checkAuth();
+            if (!user) return;
+            
+            const { data } = await supabase
+                .from('ujian')
+                .select('id, judul, kelas')
+                .eq('guru_id', user.id)
+                .order('created_at', { ascending: false });
+            
+            const select = document.getElementById('filterUjian');
+            if (data && data.length > 0) {
+                select.innerHTML = '<option value="">Pilih Ujian yang Ingin Dinilai</option>' +
+                    data.map(u => `<option value="${u.id}">${u.judul} (Kelas ${u.kelas})</option>`).join('');
+            } else {
+                select.innerHTML = '<option value="">Belum ada ujian yang dibuat</option>';
+            }
+        }
+        
+        // Load daftar siswa yang sudah mengerjakan ujian
+        async function loadSiswaList() {
+            const user = await checkAuth();
+            if (!user) return;
+            
+            const ujianId = document.getElementById('filterUjian').value;
+            const filterStatus = document.getElementById('filterStatus').value;
+            
+            if (!ujianId) {
+                document.getElementById('siswaListContent').innerHTML = `
+                    <div class="empty-state-small">
+                        <div style="font-size:48px;margin-bottom:12px;">📋</div>
+                        <p>Pilih ujian terlebih dahulu</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            currentUjianId = ujianId;
+            
+            // Ambil semua pengerjaan ujian ini
+            const { data: pengerjaan, error } = await supabase
+                .from('pengerjaan_ujian')
+                .select(`
+                    id,
+                    siswa_id,
+                    waktu_mulai,
+                    waktu_selesai,
+                    nilai_total,
+                    status,
+                    profiles(nama, kelas)
+                `)
+                .eq('ujian_id', ujianId)
+                .order('waktu_mulai', { ascending: false });
+            
+            if (error) {
+                console.error(error);
+                return;
+            }
+            
+            // Filter berdasarkan status penilaian
+            let filteredData = pengerjaan || [];
+            
+            if (filterStatus !== 'semua') {
+                // Perlu cek jawaban yang belum dinilai
+                const filtered = [];
+                for (const p of filteredData) {
+                    const { count } = await supabase
+                        .from('jawaban_siswa')
+                        .select('*', { count: 'exact' })
+                        .eq('pengerjaan_id', p.id)
+                        .eq('status_penilaian', filterStatus);
+                    
+                    if (count > 0) {
+                        filtered.push({ ...p, pendingCount: count });
+                    }
+                }
+                filteredData = filtered;
+            } else {
+                // Hitung pending untuk semua
+                for (const p of filteredData) {
+                    const { count } = await supabase
+                        .from('jawaban_siswa')
+                        .select('*', { count: 'exact' })
+                        .eq('pengerjaan_id', p.id)
+                        .eq('status_penilaian', 'manual_pending');
+                    p.pendingCount = count || 0;
+                }
+            }
+            
+            document.getElementById('siswaCount').textContent = `${filteredData.length} siswa`;
+            
+            const listContent = document.getElementById('siswaListContent');
+            
+            if (filteredData.length === 0) {
+                listContent.innerHTML = `
+                    <div class="empty-state-small">
+                        <div style="font-size:48px;margin-bottom:12px;">📭</div>
+                        <p>Belum ada siswa mengerjakan ujian ini</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            listContent.innerHTML = filteredData.map(p => {
+                const profile = p.profiles;
+                const nama = profile?.nama || 'Siswa';
+                const initial = nama.charAt(0).toUpperCase();
+                const hasPending = p.pendingCount > 0;
+                
+                // Cek apakah sudah dinilai (bukan null, bukan undefined, dan valid secara angka)
+                const isGraded = p.nilai_total !== null && 
+                                 typeof p.nilai_total !== 'undefined' && 
+                                 !isNaN(parseFloat(p.nilai_total));
+                const isSubmitted = p.status === 'selesai';
+                
+                return `
+                    <div class="siswa-item ${currentPengerjaanId === p.id ? 'active' : ''}" 
+                         onclick="loadJawabanSiswa('${p.id}', '${nama}')">
+                        <div class="siswa-avatar">${initial}</div>
+                        <div class="siswa-info">
+                            <div class="siswa-name">${nama}</div>
+                            <div class="siswa-status">
+                                ${profile?.kelas ? 'Kelas ' + profile.kelas + ' • ' : ''}
+                                ${isGraded ? '<strong>Nilai: ' + p.nilai_total + '</strong>' : (hasPending ? 'Sedang dinilai' : (isSubmitted ? 'Belum dinilai' : 'Sedang mengerjakan'))}
+                            </div>
+                            ${isGraded ? 
+                                `<span class="badge badge-success" style="font-size:11px;">✅ Selesai</span>` : 
+                                hasPending ? 
+                                `<span class="badge badge-warning" style="font-size:11px;">⏳ ${p.pendingCount} soal</span>` : 
+                                isSubmitted ? `<span class="badge badge-info" style="font-size:11px;">🔔 Klik Selesai Menilai</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Load jawaban siswa untuk dinilai
+        async function loadJawabanSiswa(pengerjaanId, namaSiswa) {
+            currentPengerjaanId = pengerjaanId;
+            currentSiswaName = namaSiswa;
+            
+            // Update active state di list
+            const items = document.querySelectorAll('.siswa-item');
+            items.forEach(item => item.classList.remove('active'));
+            
+            const activeItem = Array.from(items).find(item => item.textContent.includes(namaSiswa));
+            if (activeItem) activeItem.classList.add('active');
+
+            // Ambil jawaban siswa
+            const { data: jawaban, error } = await supabase
+                .from('jawaban_siswa')
+                .select(`
+                    id,
+                    soal_id,
+                    tipe_soal,
+                    isi_jawaban,
+                    skor_perolehan,
+                    feedback_guru,
+                    status_penilaian,
+                    soal(
+                        tipe_soal,
+                        pertanyaan_html,
+                        kunci_jawaban,
+                        opsi_jawaban,
+                        skor_maksimal
+                    )
+                `)
+                .eq('pengerjaan_id', pengerjaanId)
+                .order('created_at', { ascending: true });
+            
+            if (error) {
+                console.error(error);
+                return;
+            }
+            
+            // Hitung progress
+            const totalSoal = jawaban.length;
+            const dinilai = jawaban.filter(j => j.status_penilaian === 'manual_selesai' || j.status_penilaian === 'otomatis').length;
+            const progressPercent = totalSoal > 0 ? Math.round((dinilai / totalSoal) * 100) : 0;
+            
+            document.getElementById('progressText').textContent = `Progress: ${dinilai}/${totalSoal} soal dinilai`;
+            
+            // Render jawaban
+            const jawabanArea = document.getElementById('jawabanArea');
+            
+            if (!jawaban || jawaban.length === 0) {
+                jawabanArea.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <h3>Tidak ada jawaban</h3>
+                        <p>Siswa belum mengerjakan ujian ini</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            jawabanArea.innerHTML = `
+                <div style="margin-bottom:24px;">
+                    <h3 style="margin-bottom:4px;">📝 Jawaban: ${namaSiswa}</h3>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div class="progress-bar" style="flex:1;">
+                            <div class="progress-fill" style="width:${progressPercent}%;"></div>
+                        </div>
+                        <small style="color:var(--gray-500);">${progressPercent}%</small>
+                    </div>
+                </div>
+                
+                ${jawaban.map((j, index) => renderJawabanCard(j, index, pengerjaanId)).join('')}
+                
+                <div style="margin-top:24px;padding-top:24px;border-top:1px solid var(--gray-200);text-align:right;">
+                    <button class="btn btn-primary btn-lg" onclick="selesaiMenilai('${pengerjaanId}')">
+                        ✅ Selesai Menilai & Hitung Total
+                    </button>
+                </div>
+            `;
+        }
+        
+        // Render card jawaban per soal
+        function renderJawabanCard(jawaban, index, pengerjaanId) {
+            const soal = jawaban.soal;
+            const isPG = jawaban.tipe_soal === 'pg';
+            const isDinilai = jawaban.status_penilaian === 'manual_selesai' || jawaban.status_penilaian === 'otomatis';
+            
+            let jawabanDisplay = '';
+            
+            if (isPG) {
+                // Tampilkan jawaban PG
+                const opsi = soal?.opsi_jawaban || [];
+                const kunci = soal?.kunci_jawaban;
+                const jawabanSiswa = jawaban.isi_jawaban;
+                const benar = jawabanSiswa === kunci;
+                
+                jawabanDisplay = `
+                    <div style="margin-top:8px;">
+                        ${opsi.map(o => `
+                            <div style="padding:8px;margin:4px 0;border-radius:4px;
+                                ${o.label === kunci ? 'background:#D1FAE5;border:1px solid #6EE7B7;' : ''}
+                                ${o.label === jawabanSiswa && o.label !== kunci ? 'background:#FEE2E2;border:1px solid #FCA5A5;' : ''}
+                                ${o.label !== kunci && o.label !== jawabanSiswa ? 'background:var(--gray-50);' : ''}">
+                                <strong>${o.label}.</strong> ${o.text}
+                                ${o.label === kunci ? ' ✅' : ''}
+                                ${o.label === jawabanSiswa && o.label !== kunci ? ' ❌ (Jawaban Siswa)' : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div style="margin-top:8px;">
+                        <span class="skor-otomatis">
+                            ${benar ? '✅ Benar' : '❌ Salah'} • Skor: ${jawaban.skor_perolehan || 0}/${soal?.skor_maksimal || 0}
+                        </span>
+                    </div>
+                `;
+            } else if (jawaban.tipe_soal === 'voice') {
+                // Tampilkan audio player
+                jawabanDisplay = `
+                    <div class="jawaban-siswa-box">
+                        <strong>🎙️ Jawaban Voice Note:</strong>
+                        <div style="margin-top:10px;">${Utils.renderVoiceNote(jawaban.isi_jawaban, 0)}</div>
+                    </div>
+                `;
+            } else if (jawaban.tipe_soal === 'video') {
+                jawabanDisplay = `
+                    <div class="jawaban-siswa-box">
+                        <strong>🎥 Jawaban Video:</strong>
+                        ${jawaban.isi_jawaban ? 
+                            `<video controls src="${jawaban.isi_jawaban}" style="width:100%;margin-top:8px;max-height:300px;"></video>` : 
+                            '<p style="color:var(--gray-500);">Tidak ada video</p>'}
+                    </div>
+                `;
+            } else {
+                // Esai
+                jawabanDisplay = `
+                    <div class="jawaban-siswa-box">
+                        <strong>📝 Jawaban Esai:</strong>
+                        <p style="margin-top:8px;white-space:pre-wrap;">${jawaban.isi_jawaban || '<em>Tidak ada jawaban</em>'}</p>
+                    </div>
+                `;
+            }
+            
+            return `
+                <div class="jawaban-card ${isDinilai ? 'sudah-dinilai' : 'belum-dinilai'}">
+                    <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px;">
+                        <h4 style="margin:0;">Soal ${index + 1} - ${jawaban.tipe_soal.toUpperCase()}</h4>
+                        <span class="badge ${isDinilai ? 'badge-success' : 'badge-warning'}">
+                            ${isDinilai ? '✅ Dinilai' : '⏳ Belum Dinilai'}
+                        </span>
+                    </div>
+                    
+                    <div class="pertanyaan-box">
+                        <strong>📋 Pertanyaan:</strong>
+                        <div style="margin-top:8px;">${soal?.pertanyaan_html || 'Pertanyaan tidak tersedia'}</div>
+                        <small style="color:var(--gray-500);margin-top:8px;display:block;">
+                            Skor Maksimal: ${soal?.skor_maksimal || 0}
+                        </small>
+                    </div>
+                    
+                    ${jawabanDisplay}
+                    
+                    ${!isPG ? `
+                        <div class="penilaian-input">
+                            <label style="font-weight:600;">Skor:</label>
+                            <input type="number" 
+                                   id="skor_${jawaban.id}" 
+                                   class="input-field" 
+                                   value="${jawaban.skor_perolehan || 0}" 
+                                   min="0" 
+                                   max="${soal?.skor_maksimal || 100}"
+                                   placeholder="0">
+                            <span style="color:var(--gray-500);">/ ${soal?.skor_maksimal || 0}</span>
+                            
+                            <input type="text" 
+                                   id="feedback_${jawaban.id}" 
+                                   class="input-field" 
+                                   value="${jawaban.feedback_guru || ''}" 
+                                   placeholder="Feedback (opsional)"
+                                   style="flex:1;margin-left:12px;">
+                                   
+                            <button class="btn btn-success btn-sm" onclick="simpanPenilaian('${jawaban.id}', '${pengerjaanId}')">
+                                💾 Simpan
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+        
+        // Simpan penilaian per soal
+        async function simpanPenilaian(jawabanId, pengerjaanId) {
+            const skor = parseFloat(document.getElementById(`skor_${jawabanId}`).value) || 0;
+            const feedback = document.getElementById(`feedback_${jawabanId}`)?.value || '';
+            
+            const { error } = await supabase
+                .from('jawaban_siswa')
+                .update({
+                    skor_perolehan: skor,
+                    feedback_guru: feedback,
+                    status_penilaian: 'manual_selesai'
+                })
+                .eq('id', jawabanId);
+            
+            if (error) {
+                console.error('Simpan penilaian error:', error);
+                Utils.showAlert('Gagal menyimpan penilaian!', 'error');
+            } else {
+                // Refresh tampilan
+                await loadJawabanSiswa(pengerjaanId, currentSiswaName);
+                await loadSiswaList();
+                Utils.showAlert('Penilaian tersimpan!', 'success');
+            }
+        }
+        
+        // Selesai menilai semua, hitung total
+        async function selesaiMenilai(pengerjaanId) {
+            const result = await Swal.fire({
+                title: 'Selesai Menilai?',
+                text: "Nilai total akan dihitung dan status pengerjaan akan diperbarui menjadi selesai.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Hitung Total',
+                cancelButtonText: 'Batal'
+            });
+
+            if (!result.isConfirmed) return;
+            
+            // Ambil semua jawaban
+            const { data: jawaban, error: fetchError } = await supabase
+                .from('jawaban_siswa')
+                .select('skor_perolehan, status_penilaian')
+                .eq('pengerjaan_id', pengerjaanId);
+            
+            if (fetchError || !jawaban) {
+                console.error('Fetch error:', fetchError);
+                Utils.showAlert('Gagal mengambil data jawaban!', 'error');
+                return;
+            }
+
+            // Cek masih ada yang pending
+            const pendingItems = jawaban?.filter(j => j.status_penilaian === 'manual_pending');
+            if (pendingItems.length > 0) {
+                Utils.showAlert(`Masih ada ${pendingItems.length} soal yang belum dinilai!`, 'error');
+                return;
+            }
+            
+            // Hitung akumulasi skor perolehan dengan fallback ke 0 jika NaN
+            const totalPerolehan = jawaban.reduce((sum, j) => {
+                const skor = parseFloat(j.skor_perolehan);
+                return sum + (isNaN(skor) ? 0 : skor);
+            }, 0);
+
+            const nilaiFinal = Math.round(totalPerolehan);
+            console.log('Finalisasi Nilai:', nilaiFinal, 'ID:', pengerjaanId);
+
+            // Update nilai total
+            const { data: updateData, error } = await supabase
+                .from('pengerjaan_ujian')
+                .update({
+                    nilai_total: nilaiFinal,
+                    status: 'selesai'
+                })
+                .eq('id', pengerjaanId)
+                .select();
+            
+            if (error) {
+                console.error('Update nilai error:', error);
+                Swal.fire('Gagal Simpan!', 'Database menolak update nilai. Pastikan kolom "nilai_total" tersedia dan kebijakan RLS diizinkan.', 'error');
+            } else {
+                Utils.showAlert(`Penilaian selesai! Total nilai: ${nilaiFinal}`, 'success');
+                await loadSiswaList();
+                
+                // Reset tampilan
+                document.getElementById('jawabanArea').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">✅</div>
+                        <h3>Penilaian Selesai!</h3>
+                        <p>Total nilai: <strong>${nilaiFinal}</strong></p>
+                        <p style="color:var(--gray-500);">Pilih siswa lain untuk menilai</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Refresh data
+        function refreshData() {
+            loadSiswaList();
+        }
+        
+        // Init
+        document.addEventListener('DOMContentLoaded', async () => {
+            initSidebar();
+            const user = await checkAuth();
+            if (!user) return;
+            
+            // Update user info
+            const name = user.email.split('@')[0];
+            document.getElementById('userName').textContent = name;
+            document.getElementById('userAvatar').textContent = name[0].toUpperCase();
+            
+            // Load ujian filter
+            await loadUjianFilter();
+        });
+    </script>
+</body>
+</html>

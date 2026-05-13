@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kerjakan Ujian - PAI SMP</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --gray-50: #F8FAFC;
+            --gray-100: #F1F5F9;
+            --gray-200: #E2E8F0;
+            --gray-500: #64748B;
+            --gray-800: #1E293B;
+            --white: #FFFFFF;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+        }
+        
+        /* Timer Bar */
+        .timer-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--white);
+            padding: 12px 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .timer-display {
+            font-size: 24px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .timer-display.warning {
+            color: var(--warning);
+            animation: blink 1s infinite;
+        }
+        
+        .timer-display.danger {
+            color: var(--danger);
+            animation: blink 0.5s infinite;
+        }
+        
+        @keyframes blink {
+            50% { opacity: 0.5; }
+        }
+        
+        .btn-submit {
+            padding: 10px 24px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+        }
+        
+        .btn-submit:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px;
+            padding-bottom: 100px;
+        }
+        
+        .soal-card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .soal-card.terjawab {
+            border-left-color: var(--success);
+        }
+        
+        .soal-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .pertanyaan {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+        
+        .pertanyaan img {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+        
+        .pertanyaan audio,
+        .pertanyaan video {
+            max-width: 100%;
+            margin: 8px 0;
+        }
+        
+        /* Opsi PG */
+        .opsi-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .opsi-item {
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .opsi-item:hover {
+            border-color: var(--primary);
+            background: #EEF2FF;
+        }
+        
+        .opsi-item.selected {
+            border-color: var(--primary);
+            background: #EEF2FF;
+            font-weight: 600;
+        }
+        
+        .opsi-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gray-500);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .opsi-item.selected .opsi-radio {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+        
+        .opsi-item.selected .opsi-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+        
+        /* Esai */
+        textarea.jawaban-esai {
+            width: 100%;
+            min-height: 150px;
+            padding: 12px;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            resize: vertical;
+        }
+        
+        /* Voice Record */
+        .voice-section {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        .btn-record {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        
+        .btn-record.start {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-record.stop {
+            background: var(--danger);
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+        
+        .recording-indicator {
+            display: none;
+            color: var(--danger);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .recording-indicator.active {
+            display: block;
+        }
+        
+        /* Video */
+        .video-section {
+            display: flex;
+            gap: 12px;
+        }
+        
+        /* Navigator */
+        .soal-navigator {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            padding: 12px 24px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            z-index: 100;
+        }
+        
+        .nav-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid var(--gray-200);
+            background: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        
+        .nav-dot.terjawab {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+        
+        .nav-dot.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+        /* Voice Note WhatsApp Style */
+.whatsapp-voice-note {
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.whatsapp-voice-note:hover {
+    transform: scale(1.02);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+}
+
+/* Waveform animasi */
+@keyframes waveformAnim {
+    0% { height: 4px; }
+    50% { height: 24px; }
+    100% { height: 4px; }
+}
+
+/* Recording pulse */
+@keyframes recordingPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(220, 53, 69, 0); }
+}
+
+/* Waveform animasi */
+@keyframes waveformPulse {
+    0%, 100% { height: 4px; }
+    50% { height: 28px; }
+}
+
+.whatsapp-voice-note .waveform-bar {
+    animation: waveformPulse 0.8s ease-in-out infinite alternate;
+}
+
+.whatsapp-voice-note .waveform-bar:nth-child(1) { animation-delay: 0s; }
+.whatsapp-voice-note .waveform-bar:nth-child(2) { animation-delay: 0.05s; }
+.whatsapp-voice-note .waveform-bar:nth-child(3) { animation-delay: 0.1s; }
+.whatsapp-voice-note .waveform-bar:nth-child(4) { animation-delay: 0.15s; }
+.whatsapp-voice-note .waveform-bar:nth-child(5) { animation-delay: 0.2s; }
+.whatsapp-voice-note .waveform-bar:nth-child(6) { animation-delay: 0.25s; }
+.whatsapp-voice-note .waveform-bar:nth-child(7) { animation-delay: 0.3s; }
+.whatsapp-voice-note .waveform-bar:nth-child(8) { animation-delay: 0.35s; }
+.whatsapp-voice-note .waveform-bar:nth-child(9) { animation-delay: 0.4s; }
+.whatsapp-voice-note .waveform-bar:nth-child(10) { animation-delay: 0.45s; }
+.whatsapp-voice-note .waveform-bar:nth-child(11) { animation-delay: 0.5s; }
+.whatsapp-voice-note .waveform-bar:nth-child(12) { animation-delay: 0.55s; }
+    </style>
+</head>
+<body>
+    <!-- Timer Bar -->
+    <div class="timer-bar">
+        <div>
+            <span style="font-weight:600;" id="ujianTitle">Ujian</span>
+        </div>
+        <div class="timer-display" id="timer">00:00</div>
+        <button class="btn-submit" onclick="submitUjian()">📤 Kumpulkan</button>
+    </div>
+    
+    <!-- Soal Container -->
+    <main class="container" id="soalContainer">
+        <p style="text-align:center;padding:60px;">Memuat soal...</p>
+    </main>
+    
+    <!-- Navigator -->
+    <div class="soal-navigator" id="navigator"></div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/recordrtc@5.6.2/RecordRTC.min.js"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/init-supabase.js?v=3"></script>
+    <script src="../js/utils.js"></script>
+    
+    <script>
+        supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+        
+        let ujianData = null;
+        let soalList = [];
+        let pengerjaanId = null;
+        let jawabanMap = {}; // {soal_id: jawaban}
+        let timerInterval = null;
+        let waktuTersisa = 0;
+        let recorders = {}; // untuk voice recorder per soal
+        let audioStreams = {};
+        
+        // Ambil parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const ujianId = urlParams.get('id');
+        
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = '../index.html';
+                return null;
+            }
+            return session.user;
+        }
+        
+        async function initUjian(user) {
+            // Ambil data ujian
+            const { data: ujian } = await supabase
+                .from('ujian')
+                .select('*')
+                .eq('id', ujianId)
+                .single();
+            
+            if (!ujian) {
+                alert('Ujian tidak ditemukan!');
+                window.location.href = 'ujian.html';
+                return;
+            }
+            
+            ujianData = ujian;
+            document.getElementById('ujianTitle').textContent = ujian.judul;
+            
+            // Cek apakah sudah pernah mengerjakan
+            const { data: existing } = await supabase
+                .from('pengerjaan_ujian')
+                .select('id, status')
+                .eq('ujian_id', ujianId)
+                .eq('siswa_id', user.id)
+                .single();
+            
+            if (existing && existing.status === 'selesai') {
+                alert('Anda sudah menyelesaikan ujian ini!');
+                window.location.href = 'ujian.html';
+                return;
+            }
+            
+            // Buat atau lanjutkan pengerjaan
+            if (existing) {
+                pengerjaanId = existing.id;
+                // Load jawaban yang sudah ada
+                await loadExistingJawaban();
+            } else {
+                const { data: newPengerjaan } = await supabase
+                    .from('pengerjaan_ujian')
+                    .insert({
+                        ujian_id: ujianId,
+                        siswa_id: user.id,
+                        waktu_mulai: new Date().toISOString(),
+                        status: 'progress'
+                    })
+                    .select()
+                    .single();
+                pengerjaanId = newPengerjaan.id;
+            }
+            
+            // Ambil soal
+            const { data: soal } = await supabase
+                .from('soal')
+                .select('*')
+                .eq('ujian_id', ujianId)
+                .order('urutan', { ascending: true });
+            
+            soalList = soal || [];
+            
+            // Set timer
+            waktuTersisa = ujian.durasi_menit * 60;
+            startTimer();
+            
+            // Render soal
+            renderSoal();
+            renderNavigator();
+        }
+        
+        async function loadExistingJawaban() {
+            const { data } = await supabase
+                .from('jawaban_siswa')
+                .select('*')
+                .eq('pengerjaan_id', pengerjaanId);
+            
+            (data || []).forEach(j => {
+                jawabanMap[j.soal_id] = j.isi_jawaban;
+            });
+        }
+        
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                waktuTersisa--;
+                updateTimerDisplay();
+                
+                if (waktuTersisa <= 0) {
+                    clearInterval(timerInterval);
+                    alert('Waktu habis! Ujian akan dikumpulkan otomatis.');
+                    submitUjian();
+                }
+            }, 1000);
+        }
+        
+        function updateTimerDisplay() {
+            const menit = Math.floor(waktuTersisa / 60);
+            const detik = waktuTersisa % 60;
+            const display = document.getElementById('timer');
+            display.textContent = `${String(menit).padStart(2, '0')}:${String(detik).padStart(2, '0')}`;
+            
+            display.classList.remove('warning', 'danger');
+            if (waktuTersisa <= 60) display.classList.add('danger');
+            else if (waktuTersisa <= 300) display.classList.add('warning');
+        }
+        
+        function renderSoal() {
+            const container = document.getElementById('soalContainer');
+            
+            container.innerHTML = soalList.map((s, i) => `
+                <div class="soal-card ${jawabanMap[s.id] ? 'terjawab' : ''}" id="soal-${s.id}">
+                    <div class="soal-number">${i + 1}</div>
+                    <div class="pertanyaan">${s.pertanyaan_html}</div>
+                    ${renderInputJawaban(s)}
+                </div>
+            `).join('');
+        }
+        
+function renderInputJawaban(soal) {
+    const existingJawaban = jawabanMap[soal.id] || '';
+    
+    if (soal.tipe_soal === 'pg') {
+        const opsi = soal.opsi_jawaban || [];
+        return `
+            <div class="opsi-list">
+                ${opsi.map(o => `
+                    <div class="opsi-item ${existingJawaban === o.label ? 'selected' : ''}" 
+                         onclick="pilihPG('${soal.id}', '${o.label}')">
+                        <div class="opsi-radio"></div>
+                        <span><strong>${o.label}.</strong> ${o.text}</span>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    } else if (soal.tipe_soal === 'esai') {
+        return `
+            <textarea class="jawaban-esai" 
+                      id="esai-${soal.id}" 
+                      onchange="simpanEsai('${soal.id}')"
+                      placeholder="Tulis jawaban Anda di sini...">${existingJawaban}</textarea>
+        `;
+    } 
+    // 🆕 VOICE NOTE - WHATSAPP STYLE
+    else if (soal.tipe_soal === 'voice') {
+        return `
+            <div style="margin:10px 0;">
+                ${existingJawaban ? `
+                    <!-- Sudah ada rekaman -->
+                    <div class="whatsapp-voice-note" style="
+                        display:inline-flex;align-items:center;gap:10px;
+                        background:#DCF8C6;padding:10px 16px;border-radius:20px;
+                        max-width:300px;box-shadow:0 1px 3px rgba(0,0,0,0.1);
+                    ">
+                        <button onclick="this.nextElementSibling.play()" style="
+                            width:36px;height:36px;border-radius:50%;border:none;
+                            background:#075E54;color:white;cursor:pointer;font-size:16px;
+                        ">▶</button>
+                        <audio src="${existingJawaban}" style="display:none;"></audio>
+                        <div style="flex:1;min-width:80px;">
+                            <div style="display:flex;align-items:flex-end;gap:2px;height:20px;">
+                                ${Array.from({length:10}, () => `
+                                    <div style="width:3px;background:#075E54;border-radius:2px;
+                                        height:${Math.floor(Math.random()*16)+4}px;opacity:0.7;"></div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <span style="font-size:11px;color:#666;">🎙️</span>
+                    </div>
+                    <br>
+                    <small style="color:var(--gray-500);">Klik untuk merekam ulang:</small>
+                ` : '<small style="color:var(--gray-500);">🎙️ Rekam jawaban suara Anda:</small>'}
+                
+                <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+                    <button class="btn-record start" id="btnStart-${soal.id}" 
+                            onclick="startRecording('${soal.id}')">
+                        🎙️ Rekam
+                    </button>
+                    <button class="btn-record stop" id="btnStop-${soal.id}" 
+                            onclick="stopRecording('${soal.id}')" 
+                            style="display:none;background:#dc3545;color:white;">
+                        ⏹ Stop
+                    </button>
+                    <span class="recording-indicator" id="recIndicator-${soal.id}" 
+                          style="display:none;color:#dc3545;font-weight:600;">
+                        🔴 Merekam...
+                    </span>
+                </div>
+                <input type="hidden" id="voice-${soal.id}" value="${existingJawaban}">
+            </div>
+        `;
+    } 
+    // 🆕 VIDEO - HANYA LINK YOUTUBE
+    else if (soal.tipe_soal === 'video') {
+        return `
+            <div style="margin:10px 0;">
+                <label style="font-weight:600;display:block;margin-bottom:5px;">
+                    ▶️ Masukkan Link YouTube sebagai jawaban:
+                </label>
+                <input type="text" 
+                       id="video-${soal.id}" 
+                       class="input-field" 
+                       value="${existingJawaban}" 
+                       placeholder="https://www.youtube.com/watch?v=..."
+                       onchange="simpanVideoLink('${soal.id}', this.value)"
+                       style="margin-bottom:8px;">
+                ${existingJawaban && Utils.extractYouTubeId(existingJawaban) ? `
+                    <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;max-width:100%;border-radius:8px;">
+                        <iframe src="https://www.youtube.com/embed/${Utils.extractYouTubeId(existingJawaban)}" 
+                                style="position:absolute;top:0;left:0;width:100%;height:100%;" 
+                                frameborder="0" allowfullscreen>
+                        </iframe>
+                    </div>
+                ` : '<small style="color:var(--gray-500);">Masukkan link YouTube sebagai jawaban</small>'}
+            </div>
+        `;
+    }
+}
+
+// 🆕 Fungsi simpan link video YouTube
+function simpanVideoLink(soalId, url) {
+    jawabanMap[soalId] = url;
+    renderNavigator();
+    simpanJawabanKeDB(soalId, url, 'video');
+}
+        
+        function renderNavigator() {
+            const nav = document.getElementById('navigator');
+            nav.innerHTML = soalList.map((s, i) => `
+                <button class="nav-dot ${jawabanMap[s.id] ? 'terjawab' : ''}" 
+                        onclick="scrollKeSoal('${s.id}')">
+                    ${i + 1}
+                </button>
+            `).join('');
+        }
+        
+        function scrollKeSoal(soalId) {
+            document.getElementById(`soal-${soalId}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        // PG
+        function pilihPG(soalId, label) {
+            jawabanMap[soalId] = label;
+            renderSoal();
+            renderNavigator();
+            simpanJawabanKeDB(soalId, label, 'pg');
+        }
+        
+        // Esai
+        function simpanEsai(soalId) {
+            const teks = document.getElementById(`esai-${soalId}`).value;
+            jawabanMap[soalId] = teks;
+            renderNavigator();
+            simpanJawabanKeDB(soalId, teks, 'esai');
+        }
+        
+        // Voice
+ // 🆕 START RECORDING (WHATSAPP STYLE)
+async function startRecording(soalId) {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+            audio: { sampleRate: 44100, channelCount: 1 } 
+        });
+        
+        audioStreams[soalId] = stream;
+        
+        const recorder = new RecordRTC(stream, {
+            type: 'audio',
+            mimeType: 'audio/webm',
+            recorderType: StereoAudioRecorder
+        });
+        
+        recorder.startRecording();
+        recorders[soalId] = recorder;
+        
+        // Update UI
+        document.getElementById(`btnStart-${soalId}`).style.display = 'none';
+        document.getElementById(`btnStop-${soalId}`).style.display = 'inline-flex';
+        document.getElementById(`recIndicator-${soalId}`).style.display = 'inline';
+        document.getElementById(`recIndicator-${soalId}`).textContent = '🔴 Merekam... 00:00';
+        
+        // Timer
+        const startTime = Date.now();
+        const timerInterval = setInterval(() => {
+            if (!recorders[soalId]) {
+                clearInterval(timerInterval);
+                return;
+            }
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const min = String(Math.floor(elapsed / 60)).padStart(2, '0');
+            const sec = String(elapsed % 60).padStart(2, '0');
+            const indicator = document.getElementById(`recIndicator-${soalId}`);
+            if (indicator) {
+                indicator.textContent = `🔴 Merekam... ${min}:${sec}`;
+            }
+        }, 200);
+        
+        // Simpan timer interval
+        recorders[soalId]._timerInterval = timerInterval;
+        
+    } catch (error) {
+        alert('Gagal mengakses mikrofon: ' + error.message);
+    }
+}
+
+// 🆕 STOP RECORDING
+async function stopRecording(soalId) {
+    const recorder = recorders[soalId];
+    if (!recorder) return;
+    
+    // Clear timer
+    if (recorder._timerInterval) {
+        clearInterval(recorder._timerInterval);
+    }
+    
+    recorder.stopRecording(async () => {
+        const blob = recorder.getBlob();
+        
+        // Upload ke Supabase Storage
+        Utils.showAlert('Mengupload jawaban...', 'info');
+        const result = await Utils.uploadBlob(blob, CONFIG.STORAGE_BUCKETS.JAWABAN_SISWA, `jawaban/${pengerjaanId}`);
+        
+        if (result.success) {
+            jawabanMap[soalId] = result.url;
+            document.getElementById(`voice-${soalId}`).value = result.url;
+            simpanJawabanKeDB(soalId, result.url, 'voice');
+            Utils.showAlert('Jawaban tersimpan!', 'success');
+        }
+        
+        // Stop stream
+        if (audioStreams[soalId]) {
+            audioStreams[soalId].getTracks().forEach(t => t.stop());
+        }
+        
+        // Reset UI
+        document.getElementById(`btnStart-${soalId}`).style.display = 'inline-flex';
+        document.getElementById(`btnStop-${soalId}`).style.display = 'none';
+        document.getElementById(`recIndicator-${soalId}`).style.display = 'none';
+        
+        delete recorders[soalId];
+        delete audioStreams[soalId];
+        
+        renderSoal();
+        renderNavigator();
+    });
+}
+        
+        // Video
+        async function uploadVideo(soalId, input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const result = await Utils.uploadFile(file, CONFIG.STORAGE_BUCKETS.JAWABAN_SISWA, `jawaban/${pengerjaanId}`);
+            
+            if (result.success) {
+                jawabanMap[soalId] = result.url;
+                document.getElementById(`video-${soalId}`).value = result.url;
+                simpanJawabanKeDB(soalId, result.url, 'video');
+                renderSoal();
+                renderNavigator();
+            }
+        }
+        
+        // Simpan ke DB
+        async function simpanJawabanKeDB(soalId, isiJawaban, tipeSoal) {
+            const soal = soalList.find(s => s.id === soalId);
+            
+            const existing = await supabase
+                .from('jawaban_siswa')
+                .select('id')
+                .eq('pengerjaan_id', pengerjaanId)
+                .eq('soal_id', soalId)
+                .single();
+            
+            const dataJawaban = {
+                pengerjaan_id: pengerjaanId,
+                soal_id: soalId,
+                tipe_soal: tipeSoal,
+                isi_jawaban: isiJawaban,
+                skor_perolehan: tipeSoal === 'pg' ? (isiJawaban === soal?.kunci_jawaban ? soal?.skor_maksimal || 10 : 0) : null,
+                status_penilaian: tipeSoal === 'pg' ? 'otomatis' : 'manual_pending'
+            };
+            
+            if (existing?.data?.id) {
+                await supabase.from('jawaban_siswa').update(dataJawaban).eq('id', existing.data.id);
+            } else {
+                await supabase.from('jawaban_siswa').insert(dataJawaban);
+            }
+        }
+        
+        // Submit
+        async function submitUjian() {
+            if (!confirm('Yakin ingin mengumpulkan ujian? Jawaban yang sudah direkam/disimpan akan dinilai.')) return;
+            
+            clearInterval(timerInterval);
+            
+            // Simpan semua esai yang belum tersimpan
+            soalList.forEach(s => {
+                if (s.tipe_soal === 'esai') {
+                    simpanEsai(s.id);
+                }
+            });
+            
+            // Update status pengerjaan
+            await supabase
+                .from('pengerjaan_ujian')
+                .update({
+                    waktu_selesai: new Date().toISOString(),
+                    status: 'selesai'
+                })
+                .eq('id', pengerjaanId);
+            
+            alert('Ujian berhasil dikumpulkan! Nilai akan diumumkan oleh guru.');
+            window.location.href = 'ujian.html';
+        }
+        
+        // Init
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = await checkAuth();
+            if (user && ujianId) await initUjian(user);
+        });
+    </script>
+</body>
+</html>

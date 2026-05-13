@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manajemen Ujian - PAI SMP</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/guru-style.css">
+    
+    <style>
+        .soal-card {
+            background: var(--white);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+        
+        .soal-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .soal-card .soal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        
+        .soal-card .soal-number {
+            background: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .opsi-jawaban {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .opsi-item {
+            padding: 10px;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .opsi-item.jawaban-benar {
+            border-color: var(--success);
+            background: #ECFDF5;
+        }
+        
+        .tab-nav {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            background: var(--gray-100);
+            padding: 4px;
+            border-radius: var(--radius);
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        
+        .tab-btn.active {
+            background: var(--white);
+            box-shadow: var(--shadow);
+            color: var(--primary);
+        }
+        
+        .timer-input {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .timer-input input {
+            width: 70px;
+            text-align: center;
+        }
+
+        /* Sidebar Collapse Styles */
+        .sidebar { transition: width 0.3s ease; overflow: hidden; }
+        .main-content { transition: margin-left 0.3s ease; }
+        .sidebar.collapsed { width: 80px; }
+        .sidebar.collapsed .sidebar-logo .text,
+        .sidebar.collapsed .sidebar-nav a span:not(.nav-icon),
+        .sidebar.collapsed .user-details,
+        .sidebar.collapsed .sidebar-footer button { display: none; }
+        .sidebar.collapsed .sidebar-logo { justify-content: center; }
+        .sidebar.collapsed .sidebar-nav a { justify-content: center; gap: 0; }
+        .sidebar.collapsed .sidebar-nav .nav-icon { margin: 0; }
+        .sidebar.collapsed + .main-content { margin-left: 80px; }
+        .toggle-sidebar {
+            background: none; border: 1px solid var(--gray-200);
+            width: 32px; height: 32px; border-radius: 8px;
+            cursor: pointer; display: flex; align-items: center;
+            justify-content: center; color: var(--gray-500);
+            transition: all 0.2s;
+        }
+        .toggle-sidebar:hover { background: var(--primary); color: white; border-color: var(--primary); }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                <div class="icon">📚</div>
+                <div class="text">
+                    <h2>PAI SMP</h2>
+                    <p>Panel Guru</p>
+                </div>
+            </div>
+            <button class="toggle-sidebar" onclick="toggleSidebar()">☰</button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="dashboard.html">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="materi.html">
+                <span class="nav-icon">📖</span>
+                <span>Materi</span>
+            </a>
+            <a href="ujian.html" class="active">
+                <span class="nav-icon">📝</span>
+                <span>Ujian</span>
+            </a>
+            <a href="penilaian.html">
+                <span class="nav-icon">✅</span>
+                <span>Penilaian</span>
+            </a>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">G</div>
+                <div class="user-details">
+                    <div class="name" id="userName">Guru PAI</div>
+                    <div class="role">Guru</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div>
+                <h1>📝 Manajemen Ujian</h1>
+                <div class="breadcrumb">Home / <span>Ujian</span></div>
+            </div>
+            <button class="btn btn-primary btn-lg" onclick="openTambahUjian()">
+                ➕ Buat Ujian Baru
+            </button>
+        </div>
+        
+        <!-- Tab Navigasi -->
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('daftar')">📋 Daftar Ujian</button>
+            <button class="tab-btn" onclick="switchTab('tambah')">➕ Buat Ujian</button>
+            <button class="tab-btn" onclick="switchTab('soal')">📝 Bank Soal</button>
+        </div>
+        
+        <!-- TAB 1: Daftar Ujian -->
+        <div id="tabDaftar" class="tab-content">
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>Semua Ujian</h3>
+                    <span id="ujianCount" style="color: var(--gray-500);">0 ujian</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Judul Ujian</th>
+                            <th>Kelas</th>
+                            <th>Waktu</th>
+                            <th>Durasi</th>
+                            <th>Jumlah Soal</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ujianTableBody">
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <div class="empty-icon">📝</div>
+                                    <h3>Belum ada ujian</h3>
+                                    <p>Klik "Buat Ujian Baru" untuk memulai</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- TAB 2: Form Buat Ujian -->
+        <div id="tabTambah" class="tab-content" style="display:none;">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title" id="formTitle">➕ Buat Ujian Baru</h3>
+                </div>
+                
+                <input type="hidden" id="ujianId">
+                
+                <div class="form-group">
+                    <label>Judul Ujian *</label>
+                    <input type="text" id="inputJudulUjian" class="input-field" placeholder="Contoh: Ulangan Harian Bab 1 - Shalat Wajib">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label>Kelas *</label>
+                        <div style="display:flex; gap:8px;">
+                            <select id="inputKelasUjian" class="input-field" style="flex:1;"></select>
+                            <button class="btn btn-outline" onclick="tambahKelasBaru()">➕</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Durasi (menit) *</label>
+                        <input type="number" id="inputDurasi" class="input-field" value="60" min="1" max="180">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="inputStatusUjian" class="input-field">
+                            <option value="draft">Draft</option>
+                            <option value="aktif">Aktif</option>
+                            <option value="selesai">Selesai</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label>Waktu Mulai</label>
+                        <input type="datetime-local" id="inputWaktuMulai" class="input-field">
+                    </div>
+                    <div class="form-group">
+                        <label>Waktu Selesai</label>
+                        <input type="datetime-local" id="inputWaktuSelesai" class="input-field">
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 12px; margin-top: 20px;">
+                    <button class="btn btn-success" onclick="simpanUjian()">💾 Simpan Ujian</button>
+                    <button class="btn btn-outline" onclick="switchTab('daftar')">Batal</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 3: Bank Soal -->
+        <div id="tabSoal" class="tab-content" style="display:none;">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">📝 Bank Soal</h3>
+                    <div style="display:flex;gap:8px;">
+                        <select id="pilihUjian" class="input-field" style="width:250px;" onchange="loadSoal()">
+                            <option value="">Pilih Ujian</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="tambahSoal()">➕ Tambah Soal</button>
+                    </div>
+                </div>
+                
+                <div id="daftarSoal">
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <h3>Pilih ujian terlebih dahulu</h3>
+                        <p>Untuk menambah dan mengelola soal</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- MODAL TAMBAH SOAL -->
+    <div class="modal-overlay" id="modalSoal">
+        <div class="modal" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2 id="modalSoalTitle">➕ Tambah Soal</h2>
+                <button class="modal-close" onclick="closeModalSoal()">✕</button>
+            </div>
+            
+            <input type="hidden" id="soalId">
+            <input type="hidden" id="soalUjianId">
+            
+            <div class="form-group">
+                <label>Tipe Soal *</label>
+                <select id="inputTipeSoal" class="input-field" onchange="toggleOpsiJawaban()">
+                    <option value="pg">Pilihan Ganda</option>
+                    <option value="esai">Esai (Teks)</option>
+                    <option value="voice">Voice Note (Rekam Suara)</option>
+                    <option value="video">Video</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Pertanyaan *</label>
+                <div id="soalEditor" class="editor-container"></div>
+            </div>
+            
+            <!-- Metode Jawaban Esai (Fleksibel) -->
+            <div id="esaiFormatContainer" style="display:none; margin-bottom:20px; padding:15px; background:var(--gray-50); border-radius:var(--radius-sm); border:1px solid var(--gray-200);">
+                <label style="font-weight:600;display:block;margin-bottom:12px;">Metode Jawaban Siswa (Pilih minimal satu)</label>
+                <div style="display:flex; gap:24px;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:14px;">
+                        <input type="checkbox" id="checkTeks" checked style="width:18px; height:18px;"> Teks / Tulisan
+                    </label>
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:14px;">
+                        <input type="checkbox" id="checkVoice" style="width:18px; height:18px;"> Rekaman Suara (Voice Note)
+                    </label>
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:14px;">
+                        <input type="checkbox" id="checkGambar" style="width:18px; height:18px;"> Unggah Gambar
+                    </label>
+                </div>
+                <small style="color:var(--gray-500); display:block; margin-top:8px;">* Siswa dapat menjawab menggunakan format yang diizinkan di atas.</small>
+            </div>
+
+            <!-- Opsi Jawaban (untuk PG) -->
+            <div id="opsiContainer" style="margin-bottom:20px;">
+                <label style="font-weight:600;display:block;margin-bottom:12px;">Opsi Jawaban</label>
+                <div id="opsiJawabanList">
+                    <div class="opsi-item" style="margin-bottom:8px;">
+                        <input type="radio" name="kunciJawaban" value="A" checked>
+                        <span style="font-weight:700;margin-right:8px;">A.</span>
+                        <input type="text" class="input-field opsi-text" placeholder="Opsi A">
+                    </div>
+                    <div class="opsi-item" style="margin-bottom:8px;">
+                        <input type="radio" name="kunciJawaban" value="B">
+                        <span style="font-weight:700;margin-right:8px;">B.</span>
+                        <input type="text" class="input-field opsi-text" placeholder="Opsi B">
+                    </div>
+                    <div class="opsi-item" style="margin-bottom:8px;">
+                        <input type="radio" name="kunciJawaban" value="C">
+                        <span style="font-weight:700;margin-right:8px;">C.</span>
+                        <input type="text" class="input-field opsi-text" placeholder="Opsi C">
+                    </div>
+                    <div class="opsi-item" style="margin-bottom:8px;">
+                        <input type="radio" name="kunciJawaban" value="D">
+                        <span style="font-weight:700;margin-right:8px;">D.</span>
+                        <input type="text" class="input-field opsi-text" placeholder="Opsi D">
+                    </div>
+                </div>
+                <small style="color:var(--gray-500);">* Centang radio button di samping jawaban yang benar</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Skor Maksimal</label>
+                <input type="number" id="inputSkor" class="input-field" value="10" min="1" max="100">
+            </div>
+            
+            <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
+                <button class="btn btn-outline" onclick="closeModalSoal()">Batal</button>
+                <button class="btn btn-success" onclick="simpanSoal()">💾 Simpan Soal</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/recordrtc@5.6.2/RecordRTC.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/init-supabase.js?v=3"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/editor.js"></script>
+    
+    <script>
+        // Init
+        supabase = Utils.getClient();
+        
+        let editorSoal;
+        let currentTab = 'daftar';
+        
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        }
+
+        function initSidebar() {
+            const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isCollapsed) {
+                document.getElementById('sidebar').classList.add('collapsed');
+            }
+        }
+
+        // Check Auth
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = '../index.html';
+                return null;
+            }
+            return session.user;
+        }
+        
+        // Switch Tab
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+            
+            document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`).style.display = 'block';
+            event.target.classList.add('active');
+            
+            currentTab = tab;
+            
+            if (tab === 'daftar') loadUjian();
+            if (tab === 'soal') loadPilihUjian();
+        }
+        
+        // ===== UJIAN =====
+        function openTambahUjian() {
+            document.getElementById('ujianId').value = '';
+            document.getElementById('formTitle').textContent = '➕ Buat Ujian Baru';
+            document.getElementById('inputJudulUjian').value = '';
+            document.getElementById('inputKelasUjian').value = '';
+            document.getElementById('inputDurasi').value = '60';
+            document.getElementById('inputStatusUjian').value = 'draft';
+            document.getElementById('inputWaktuMulai').value = '';
+            document.getElementById('inputWaktuSelesai').value = '';
+            switchTab('tambah');
+        }
+        
+        async function loadUjian() {
+            const user = await checkAuth();
+            if (!user) return;
+            
+            const { data, error } = await supabase
+                .from('ujian')
+                .select('*')
+                .eq('guru_id', user.id)
+                .order('created_at', { ascending: false });
+            
+            if (error) {
+                console.error(error);
+                return;
+            }
+            
+            document.getElementById('ujianCount').textContent = `${data.length} ujian`;
+            
+            const tbody = document.getElementById('ujianTableBody');
+            
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <div class="empty-icon">📝</div>
+                                <h3>Belum ada ujian</h3>
+                                <p>Klik "Buat Ujian Baru" untuk memulai</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Get soal count untuk setiap ujian
+            const ujianWithCount = await Promise.all(data.map(async (ujian) => {
+                const { count } = await supabase
+                    .from('soal')
+                    .select('*', { count: 'exact' })
+                    .eq('ujian_id', ujian.id);
+                return { ...ujian, soalCount: count || 0 };
+            }));
+            
+            tbody.innerHTML = ujianWithCount.map(u => `
+                <tr>
+                    <td><strong>${u.judul}</strong></td>
+                    <td><span class="badge badge-info">Kelas ${u.kelas}</span></td>
+                    <td>
+                        ${u.waktu_mulai ? Utils.formatDate(u.waktu_mulai) : '-'} 
+                        ${u.waktu_selesai ? '→ ' + Utils.formatDate(u.waktu_selesai) : ''}
+                    </td>
+                    <td>${u.durasi_menit} menit</td>
+                    <td><span class="badge badge-info">${u.soalCount} soal</span></td>
+                    <td>
+                        <span class="badge ${u.status === 'aktif' ? 'badge-success' : u.status === 'selesai' ? 'badge-danger' : 'badge-warning'}">
+                            ${u.status === 'aktif' ? '🟢 Aktif' : u.status === 'selesai' ? '🔴 Selesai' : '🟡 Draft'}
+                        </span>
+                    </td>
+                    <td style="display:flex;gap:8px;">
+                        <button class="btn btn-sm btn-primary" onclick="editUjian('${u.id}')">✏️</button>
+                        <button class="btn btn-sm btn-outline" onclick="kelolaSoal('${u.id}')">📝 Soal</button>
+                        <button class="btn btn-sm btn-danger" onclick="hapusUjian('${u.id}')">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function simpanUjian() {
+            const user = await checkAuth();
+            if (!user) return;
+            
+            const id = document.getElementById('ujianId').value;
+            const judul = document.getElementById('inputJudulUjian').value.trim();
+            const kelas = document.getElementById('inputKelasUjian').value;
+            const durasi = parseInt(document.getElementById('inputDurasi').value);
+            const status = document.getElementById('inputStatusUjian').value;
+            const waktuMulai = document.getElementById('inputWaktuMulai').value;
+            const waktuSelesai = document.getElementById('inputWaktuSelesai').value;
+            
+            if (!judul || !kelas || !durasi) {
+                Utils.showAlert('Field wajib harus diisi!', 'error');
+                return;
+            }
+            
+            const dataUjian = {
+                guru_id: user.id,
+                judul,
+                kelas: kelas,
+                durasi_menit: durasi,
+                status,
+                waktu_mulai: waktuMulai ? new Date(waktuMulai).toISOString() : null,
+                waktu_selesai: waktuSelesai ? new Date(waktuSelesai).toISOString() : null
+            };
+            
+            let result;
+            if (id) {
+                result = await supabase.from('ujian').update(dataUjian).eq('id', id);
+            } else {
+                result = await supabase.from('ujian').insert(dataUjian);
+            }
+            
+            if (result.error) {
+                Utils.showAlert('Gagal menyimpan!', 'error');
+            } else {
+                Utils.showAlert('Ujian berhasil disimpan!', 'success');
+                switchTab('daftar');
+                loadUjian();
+            }
+        }
+        
+        async function editUjian(id) {
+            const { data } = await supabase.from('ujian').select('*').eq('id', id).single();
+            if (data) {
+                document.getElementById('ujianId').value = data.id;
+                document.getElementById('formTitle').textContent = '✏️ Edit Ujian';
+                document.getElementById('inputJudulUjian').value = data.judul;
+                document.getElementById('inputKelasUjian').value = data.kelas;
+                document.getElementById('inputDurasi').value = data.durasi_menit;
+                document.getElementById('inputStatusUjian').value = data.status;
+                document.getElementById('inputWaktuMulai').value = data.waktu_mulai ? data.waktu_mulai.slice(0,16) : '';
+                document.getElementById('inputWaktuSelesai').value = data.waktu_selesai ? data.waktu_selesai.slice(0,16) : '';
+                switchTab('tambah');
+            }
+        }
+        
+        async function hapusUjian(id) {
+            const result = await Swal.fire({
+                title: 'Hapus Ujian?',
+                text: "Data ujian dan semua soal di dalamnya akan dihapus permanen!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#EF4444',
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            });
+
+            if (!result.isConfirmed) return;
+            const { error } = await supabase.from('ujian').delete().eq('id', id);
+            if (error) {
+                Utils.showAlert('Gagal menghapus!', 'error');
+            } else {
+                Utils.showAlert('Ujian dihapus!', 'success');
+                loadUjian();
+            }
+        }
+        
+        // ===== SOAL =====
+        async function loadPilihUjian() {
+            const user = await checkAuth();
+            if (!user) return;
+            
+            const { data } = await supabase
+                .from('ujian')
+                .select('id, judul')
+                .eq('guru_id', user.id);
+            
+            const select = document.getElementById('pilihUjian');
+            select.innerHTML = '<option value="">Pilih Ujian</option>' + 
+                data.map(u => `<option value="${u.id}">${u.judul}</option>`).join('');
+        }
+
+        async function loadDaftarKelas() {
+            const { data } = await supabase.from('daftar_kelas').select('*').order('nama_kelas');
+            const select = document.getElementById('inputKelasUjian');
+            if (select) {
+                select.innerHTML = '<option value="">Pilih Kelas</option>' + 
+                    data.map(k => `<option value="${k.nama_kelas}">${k.nama_kelas}</option>`).join('');
+            }
+        }
+
+        async function tambahKelasBaru() {
+            const { value: namaKelas } = await Swal.fire({
+                title: 'Tambah Kelas Baru',
+                input: 'text',
+                inputLabel: 'Nama Kelas (Contoh: 7C)',
+                showCancelButton: true,
+                inputValidator: (value) => !value && 'Nama kelas tidak boleh kosong!'
+            });
+            
+            if (namaKelas) {
+                const { error } = await supabase.from('daftar_kelas').insert({ nama_kelas: namaKelas.toUpperCase() });
+                if (error) Utils.showAlert('Kelas sudah ada atau gagal ditambah', 'error');
+                else await loadDaftarKelas();
+            }
+        }
+        
+        function kelolaSoal(ujianId) {
+            document.getElementById('pilihUjian').value = ujianId;
+            switchTab('soal');
+            loadSoal();
+        }
+        
+        async function loadSoal() {
+            const ujianId = document.getElementById('pilihUjian').value;
+            if (!ujianId) {
+                document.getElementById('daftarSoal').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <h3>Pilih ujian terlebih dahulu</h3>
+                        <p>Untuk menambah dan mengelola soal</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const { data, error } = await supabase
+                .from('soal')
+                .select('*')
+                .eq('ujian_id', ujianId)
+                .order('urutan', { ascending: true });
+            
+            if (error) {
+                console.error(error);
+                return;
+            }
+            
+            if (!data || data.length === 0) {
+                document.getElementById('daftarSoal').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">➕</div>
+                        <h3>Belum ada soal</h3>
+                        <p>Tambahkan soal untuk ujian ini</p>
+                        <button class="btn btn-primary" onclick="tambahSoal()">➕ Tambah Soal</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            document.getElementById('daftarSoal').innerHTML = data.map((s, i) => `
+                <div class="soal-card">
+                    <div class="soal-header">
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <div class="soal-number">${i + 1}</div>
+                            <span class="badge badge-info">${s.tipe_soal.toUpperCase()}</span>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            <button class="btn btn-sm btn-primary" onclick="editSoal('${s.id}')">✏️</button>
+                            <button class="btn btn-sm btn-danger" onclick="hapusSoal('${s.id}', '${s.ujian_id}')">🗑️</button>
+                        </div>
+                    </div>
+                    <div style="margin-bottom:12px;">${s.pertanyaan_html}</div>
+                    <small style="color:var(--gray-500);">Skor Maks: ${s.skor_maksimal}</small>
+                </div>
+            `).join('');
+        }
+        
+        function tambahSoal() {
+            const ujianId = document.getElementById('pilihUjian').value;
+            if (!ujianId) {
+                Utils.showAlert('Pilih ujian terlebih dahulu!', 'error');
+                return;
+            }
+            
+            document.getElementById('soalId').value = '';
+            document.getElementById('soalUjianId').value = ujianId;
+            document.getElementById('modalSoalTitle').textContent = '➕ Tambah Soal';
+            document.getElementById('inputTipeSoal').value = 'pg';
+            document.getElementById('inputSkor').value = '10';
+            toggleOpsiJawaban();
+            
+            setTimeout(() => editorSoal.clear(), 300);
+            
+            document.getElementById('modalSoal').classList.add('active');
+        }
+        
+        async function editSoal(id) {
+            const { data } = await supabase.from('soal').select('*').eq('id', id).single();
+            if (!data) return;
+            
+            document.getElementById('soalId').value = data.id;
+            document.getElementById('soalUjianId').value = data.ujian_id;
+            document.getElementById('modalSoalTitle').textContent = '✏️ Edit Soal';
+            document.getElementById('inputTipeSoal').value = data.tipe_soal;
+            document.getElementById('inputSkor').value = data.skor_maksimal;
+            
+            toggleOpsiJawaban();
+            
+            setTimeout(() => editorSoal.setContent(data.pertanyaan_html || ''), 300);
+            
+            // Set opsi jawaban untuk PG
+            if (data.tipe_soal === 'pg' && data.opsi_jawaban) {
+                const opsi = data.opsi_jawaban;
+                const inputs = document.querySelectorAll('.opsi-text');
+                inputs.forEach((input, i) => {
+                    input.value = opsi[i]?.text || '';
+                });
+                
+                // Set kunci jawaban
+                const radios = document.querySelectorAll('input[name="kunciJawaban"]');
+                radios.forEach(r => {
+                    r.checked = r.value === data.kunci_jawaban;
+                });
+            }
+            
+            document.getElementById('modalSoal').classList.add('active');
+        }
+        
+        async function hapusSoal(id, ujianId) {
+            const result = await Swal.fire({
+                title: 'Hapus Soal?',
+                text: "Soal ini akan dihapus secara permanen dari bank soal.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#EF4444',
+                confirmButtonText: 'Ya, Hapus',
+                cancelButtonText: 'Batal'
+            });
+
+            if (!result.isConfirmed) return;
+            await supabase.from('soal').delete().eq('id', id);
+            Utils.showAlert('Soal dihapus!', 'success');
+            
+            document.getElementById('pilihUjian').value = ujianId;
+            loadSoal();
+        }
+        
+        function toggleOpsiJawaban() {
+            const tipe = document.getElementById('inputTipeSoal').value;
+            document.getElementById('opsiContainer').style.display = tipe === 'pg' ? 'block' : 'none';
+            document.getElementById('esaiFormatContainer').style.display = tipe === 'esai' ? 'block' : 'none';
+        }
+        
+        async function simpanSoal() {
+            const id = document.getElementById('soalId').value;
+            const ujianId = document.getElementById('soalUjianId').value;
+            const tipeSoal = document.getElementById('inputTipeSoal').value;
+            const pertanyaanHTML = editorSoal.getContent();
+            const skor = parseInt(document.getElementById('inputSkor').value);
+            
+            if (!pertanyaanHTML || !ujianId) {
+                Utils.showAlert('Pertanyaan harus diisi!', 'error');
+                return;
+            }
+            
+            const dataSoal = {
+                ujian_id: ujianId,
+                tipe_soal: tipeSoal,
+                pertanyaan_html: pertanyaanHTML,
+                skor_maksimal: skor,
+                kunci_jawaban: null,
+                opsi_jawaban: null
+            };
+            
+            // Untuk Esai, ambil format jawaban fleksibel
+            if (tipeSoal === 'esai') {
+                const allowTeks = document.getElementById('checkTeks').checked;
+                const allowVoice = document.getElementById('checkVoice').checked;
+                const allowGambar = document.getElementById('checkGambar').checked;
+                
+                if (!allowTeks && !allowVoice && !allowGambar) {
+                    Utils.showAlert('Pilih minimal satu metode jawaban!', 'error');
+                    return;
+                }
+                
+                dataSoal.opsi_jawaban = {
+                    allow_teks: allowTeks,
+                    allow_voice: allowVoice,
+                    allow_gambar: allowGambar
+                };
+            }
+
+            // Untuk PG, ambil opsi & kunci
+            if (tipeSoal === 'pg') {
+                const opsiTexts = Array.from(document.querySelectorAll('.opsi-text')).map(input => input.value.trim());
+                const labels = ['A', 'B', 'C', 'D'];
+                
+                if (opsiTexts.some(t => !t)) {
+                    Utils.showAlert('Semua opsi PG harus diisi!', 'error');
+                    return;
+                }
+                
+                dataSoal.opsi_jawaban = labels.map((label, i) => ({
+                    label,
+                    text: opsiTexts[i]
+                }));
+                
+                dataSoal.kunci_jawaban = document.querySelector('input[name="kunciJawaban"]:checked').value;
+            }
+            
+            let result;
+            if (id) {
+                result = await supabase.from('soal').update(dataSoal).eq('id', id);
+            } else {
+                // Cari urutan terakhir
+                const { data: lastSoal } = await supabase
+                    .from('soal')
+                    .select('urutan')
+                    .eq('ujian_id', ujianId)
+                    .order('urutan', { ascending: false })
+                    .limit(1);
+                
+                dataSoal.urutan = (lastSoal?.[0]?.urutan || 0) + 1;
+                result = await supabase.from('soal').insert(dataSoal);
+            }
+            
+            if (result.error) {
+                Utils.showAlert('Gagal menyimpan soal!', 'error');
+            } else {
+                Utils.showAlert('Soal berhasil disimpan!', 'success');
+                closeModalSoal();
+                
+                document.getElementById('pilihUjian').value = ujianId;
+                loadSoal();
+            }
+        }
+        
+        function closeModalSoal() {
+            document.getElementById('modalSoal').classList.remove('active');
+        }
+        
+        // Init
+        document.addEventListener('DOMContentLoaded', async () => {
+            initSidebar();
+            const user = await checkAuth();
+            if (!user) return;
+            
+            // Init editor soal
+            editorSoal = new RichContentEditor('soalEditor', {
+                bucketName: CONFIG.STORAGE_BUCKETS.UJIAN_MEDIA
+            });
+            
+            // Load ujian
+            await loadUjian();
+            await loadDaftarKelas();
+        });
+    </script>
+</body>
+</html>
